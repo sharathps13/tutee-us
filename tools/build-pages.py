@@ -14,10 +14,10 @@ header = between('<!-- ============ HEADER ============ -->', '<!-- section rail
 footer = between('<!-- ============ FOOTER ============ -->', '</body>')
 
 # on the directory page, in-page anchors point back to the landing page
-for frag in ['home', 'services', 'testimonials', 'contact', 'finder', 'why', 'destinations', 'funding', 'visa']:
+for frag in ['home', 'services', 'faq', 'contact', 'finder', 'why', 'destinations', 'funding', 'visa']:
     header = header.replace(f'href="#{frag}"', f'href="index.html#{frag}"')
     footer = footer.replace(f'href="#{frag}"', f'href="index.html#{frag}"')
-header = header.replace('data-spy="services"', '').replace('data-spy="testimonials"', '')
+header = header.replace('data-spy="services"', '').replace('data-spy="faq"', '')
 header = header.replace('<a href="index.html#finder" data-spy="finder">Universities</a>', '<a href="universities.html" class="is-active" aria-current="page">Universities</a>')
 header = header.replace('data-spy="finder"', '')
 header = re.sub(r'<!-- section rail.*', '', header, flags=re.S)

@@ -4,11 +4,11 @@
   'use strict';
   var ACCESS_KEY = 'c3d875cf-0480-4d8e-a7be-2fb2c1268a0d';
   var SUGGESTIONS = ['How to get an F-1 Visa?', 'Tell me about Scholarships', 'Cost of studying in USA?', 'Evaluate My Profile'];
-  var WELCOME = "Hi! 👋 I'm your **Tutee Connect AI Counselor**. \n\nI can answer questions about F-1 Visas, top US universities, and our 99% success rate programs. How can I help you today?";
+  var WELCOME = "Hi! 👋 I'm your **Tutee Connect AI Counselor**. \n\nI can answer questions about F-1 Visas, top US universities and our services. How can I help you today?";
 
   function answer(text) {
     var q = text.toLowerCase();
-    if (/visa|f1|f-1|interview/.test(q)) return 'The F-1 Visa is for international students studying in the US. The great news is Tutee Connect boasts a **99% F-1 Visa Success Rate**! We provide expert mock interviews and rigorous documentation support so you are fully prepared.';
+    if (/visa|f1|f-1|interview/.test(q)) return 'The F-1 Visa is for international students studying in the US. We provide expert mock interviews and rigorous documentation support so you are fully prepared.';
     if (/scholarship|fund|financial|aid/.test(q)) return 'Many top US universities offer generous Merit-based and Need-based scholarships. We analyze your academic profile and help you apply to universities where you have the highest chance of securing funding.';
     if (/cost|fee|tuition|money|expense/.test(q)) return 'Tuition in the US typically ranges from $15,000 to $55,000+ per year depending on the university. However, we help students secure **Non-collateral Education Loans** and find on-campus jobs to manage living expenses.';
     if (/job|work|earn|part time/.test(q)) return "Absolutely! With an F-1 Visa, you can work on-campus for up to 20 hours a week during the semester. Our 'Earn While You Learn' initiative actively guides our students on how to secure these jobs immediately upon arrival.";
