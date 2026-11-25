@@ -7,11 +7,27 @@ const COUNTRY = 'USA';
 const LEAD_SOURCE = 'USA Landing Page';
 const MAX_BODY = 20000;
 
+const UPSTREAM_TIMEOUT_MS = 9000;   // Netlify ends synchronous functions at 10 s by default
+
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const clean = (v, n = 300) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
+/** A browser on another site cannot forge Origin, so a foreign Origin is refused.
+ * Requests without one (some privacy tools strip it) are still accepted, and the
+ * per-IP rate limit in `config` applies to every request. */
+export function foreignOrigin(req) {
+  const origin = req.headers.get('origin');
+  if (!origin) return false;
+  let host;
+  try { host = new URL(origin).host.toLowerCase(); } catch { return true; }
+  const own = [req.headers.get('x-forwarded-host'), req.headers.get('host')];
+  try { own.push(new URL(req.url).host); } catch { /* ignore */ }
+  return !own.filter(Boolean).some((h) => h.toLowerCase() === host);
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { success: false, message: 'Use POST' });
+  if (foreignOrigin(req)) return json(403, { success: false, message: 'Please use the form on our website.' });
   const url = process.env.APPS_SCRIPT_URL, token = process.env.APPS_SCRIPT_TOKEN;
   if (!url || !token) return json(503, { success: false, message: 'Lead sheet is not configured' });
 
@@ -24,6 +40,9 @@ export default async (req) => {
 
   const name = clean(b.name, 120), email = clean(b.email, 200);
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { success: false, message: 'Missing name or email' });
+  // Phone is optional on some forms; when given it must look like a phone number.
+  const phoneDigits = clean(b.phone, 40).replace(/\D/g, '');
+  if (phoneDigits && (phoneDigits.length < 7 || phoneDigits.length > 15)) return json(400, { success: false, message: 'Please enter a valid phone number (7-15 digits).' });
 
   const lead = {
     token, country: COUNTRY,
@@ -34,15 +53,24 @@ export default async (req) => {
     message: clean(b.message || b.notes, 1500), page: clean(b.page, 200),
   };
 
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
   try {
     // Apps Script answers with a redirect to script.googleusercontent.com; fetch follows it
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), redirect: 'follow' });
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), redirect: 'follow', signal: ctl.signal });
     const out = await r.json().catch(() => ({}));
     if (!out.success) return json(502, { success: false, message: out.message || 'Lead sheet refused the enquiry' });
     return json(200, { success: true, message: 'Saved', mailed: out.mailed !== false });
   } catch (e) {
     return json(502, { success: false, message: 'Lead sheet unreachable' });
+  } finally {
+    clearTimeout(timer);
   }
 };
 
-export const config = { path: '/api/enquiry' };
+// Netlify code-based rate limiting: at most 5 submissions a minute per visitor IP,
+// so a script cannot flood the leads sheet or exhaust the Apps Script email quota.
+export const config = {
+  path: '/api/enquiry',
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};
