@@ -48,3 +48,74 @@
   for = "/assets/css/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# ---------------------------------------------------------- internal files (404)
+# publish = "." serves every tracked file. These paths are working files, not pages: docs,
+# build tooling, templates, Apps Script source, function source and archives. Answer them with
+# the site 404 page so they are neither readable nor indexed. No page loads anything under them.
+# The files stay in the repo; delete a rule to publish its path again.
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/.gitattributes"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/_archive/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/file/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tutee-usa-site.html"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tutee-usa-site"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/src/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/google-apps-script/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/ai-worker/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/news-worker/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/assets/data/README-news.md"
+  to = "/404.html"
+  status = 404
+  force = true
