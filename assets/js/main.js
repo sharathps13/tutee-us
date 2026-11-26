@@ -397,7 +397,8 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pcx && !pcx.hidden) shut(); });
       }
       var im = $('.pc__img', c) || $('img', c), big = $('img', pcx);
-      big.src = im.getAttribute('src') || im.currentSrc; // the full-size photo (cards themselves load the 800 px version) big.alt = im.alt || '';
+      big.src = im.getAttribute('src') || im.currentSrc; // the full-size photo (cards themselves load the 800 px version)
+      big.alt = im.alt || '';
       $('h4', pcx).textContent = $('.pc__title', c).textContent;
       $('p', pcx).textContent = $('.pc__desc', c).textContent;
       $('small', pcx).textContent = $('.pc__loc span', c).innerHTML.replace(/<br\s*\/?>/i, ' · ').replace(/&amp;/g, '&');

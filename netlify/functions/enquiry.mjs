@@ -31,9 +31,12 @@ export default async (req) => {
   const url = process.env.APPS_SCRIPT_URL, token = process.env.APPS_SCRIPT_TOKEN;
   if (!url || !token) return json(503, { success: false, message: 'Lead sheet is not configured' });
 
-  const raw = await req.text();
+  let raw;
+  try { raw = await req.text(); } catch { return json(400, { success: false, message: 'Could not read the request' }); }
   if (raw.length > MAX_BODY) return json(413, { success: false, message: 'Too large' });
   let b; try { b = JSON.parse(raw || '{}'); } catch { return json(400, { success: false, message: 'Bad JSON' }); }
+  // `null`, numbers, strings and arrays are valid JSON but not a form submission: refuse them instead of crashing.
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return json(400, { success: false, message: 'Bad JSON' });
 
   // honeypot: bots fill the hidden checkbox. Answer "ok" so they move on, but save nothing.
   if (b.botcheck) return json(200, { success: true, message: 'Saved' });
