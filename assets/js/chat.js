@@ -132,8 +132,8 @@
     root.querySelector('[data-chat-reset]').addEventListener('click', reset);
     root.querySelector('[data-chat-book]').addEventListener('click', function () {
       close();
-      var c = document.getElementById('contact');
-      if (c) c.scrollIntoView({ behavior: 'smooth' }); else location.href = 'index.html#contact';
+      var c = document.getElementById('evaluate-usa');
+      if (c) c.scrollIntoView({ behavior: 'smooth' }); else location.href = 'index.html#evaluate-usa';
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) close(); });
     reset();

@@ -1086,7 +1086,7 @@ html:has(.nav.is-hidden) .atlas__bar { top: 0; }
 .note__back .field__box:focus-within { background: #fff; border-color: var(--green); box-shadow: 0 0 0 4px rgba(44,118,80,.16); color: var(--green); }
 .note__back .field__row { grid-template-columns: 112px minmax(0, 1fr); }
 .note__back .lead__submit { margin-top: 2px; --h: 52px; }
-.note__back .lead__note { color: rgba(23,48,31,.72); }
+.note__back .lead__note { color: rgba(23,48,31,.72); } .note__back .lead__note--fine { color: rgba(23,48,31,.88); }
 .note__face[inert] { pointer-events: none; }
 
 @media (max-width: 1199px) {
@@ -1599,7 +1599,7 @@ html:has(.nav.is-hidden) .atlas__bar { top: 0; }
 .jt__halo { fill: rgba(229,138,78,.18); }
 /* ---- journey rail (desktop): section dots on the right; names on hover, the current one lit ---- */
 .jrail { position: fixed; right: 22px; top: 50%; z-index: 60; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; opacity: 0; pointer-events: none; transition: opacity .6s; }
-.jrail.on { opacity: 1; pointer-events: auto; }
+.jrail.on, .jrail:focus-within { opacity: 1; pointer-events: auto; }
 .jrail a { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; height: 28px; text-decoration: none; color: rgba(22,30,42,.5); font: 700 .62rem/1 var(--f-ui); letter-spacing: .2em; text-transform: uppercase; }
 .jrail a span { opacity: 0; transform: translateX(6px); transition: opacity .4s var(--ease), transform .4s var(--ease); white-space: nowrap; }
 .jrail a i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .4s, border-color .4s, transform .4s var(--ease); }
@@ -2302,6 +2302,8 @@ body:has(.final) .foot { border-top: 0; }
 .chipx--clear { padding: 5px 10px; color: var(--muted); background: transparent; border-color: var(--line); }
 .lead__submit { margin-top: 6px; --h: 56px; }
 .lead__note { text-align: center; font-size: 13px; color: var(--muted); }
+.lead__note--fine { margin-top: -4px; font-size: 11.5px; line-height: 1.5; }
+.lead__note--fine a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .lead__status { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; }
 .lead__status .ico { margin-top: 2px; }
 .lead__status--success { background: #e7f5ea; color: #1d6b34; border: 1px solid #bfe3c8; }
@@ -2706,3 +2708,78 @@ body:has(.final) .foot { border-top: 0; }
 @media (max-width: 760px) { .ask.is-typing .ask__chips, [data-ask].is-typing .ask__chips { padding-bottom: 8px; } }
 /* phones: the WhatsApp button steps aside while a field is being typed in (it covered the send button) */
 @media (max-width: 760px) { body:has(input:focus, textarea:focus) .fab { opacity: 0; pointer-events: none; } }
+
+/* ===================== CRO + AEO update (Dec 2026) ===================== */
+/* anchors: the floating navbar never clips the evaluate section's header */
+#evaluate-usa { scroll-margin-top: 0; }
+.anchor-alias { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.final { scroll-margin-top: 0; }
+/* long / short CTA labels (phones get the short one) */
+.lbl-s { display: none; }
+@media (max-width: 760px) { .hero__ctas .lbl-l { display: none; } .hero__ctas .lbl-s { display: inline; } }
+.hero__ctas .btn > .ico:last-child { margin-left: 2px; }
+
+/* passport: evaluation link under the hint */
+.pp-hint { text-align: center; }
+.pp-cta { display: block; margin-top: 8px; color: var(--sunset); font-weight: 800; font-size: 13.5px; text-decoration: underline; text-underline-offset: 4px; pointer-events: auto; }
+.pp-cta:hover { color: var(--peach); }
+
+/* why: conversion strip (desktop: inside the pinned scene under the intro; phones: under the reasons) */
+.why__cta { display: none; }
+@media (min-width: 761px) {
+  .why__cta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 18px; font-size: 15px; line-height: 1.5; color: rgba(247,242,232,.85); pointer-events: auto; }
+  .why__cta span { max-width: 30rem; }
+  .why__cta .btn { --h: 46px; padding: 0 20px; font-size: 14px; }
+  .why__after { display: none; }
+}
+.why__after { position: relative; z-index: 2; padding: 0 0 clamp(50px, 7vw, 90px); background: var(--navy); }
+.why__after .cb { margin-top: 0; }
+.cb--why .cb__txt h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); }
+
+/* destinations: shortlist link for the active region */
+.dx__cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding: 10px 16px; border-radius: 999px; background: var(--sunset); color: var(--navy); font-size: 14px; font-weight: 800; pointer-events: auto; transition: background .25s, transform .25s; }
+.dx__cta:hover { background: var(--peach); transform: translateY(-1px); }
+@media (max-width: 760px) { .dx__cta { display: none; } }
+
+/* finder: counsellor shortlist link */
+.finder__shortlist { font-size: 15px; font-weight: 700; color: var(--crimson); text-decoration: underline; text-underline-offset: 4px; max-width: 34rem; }
+.finder__shortlist:hover { color: var(--ink); }
+
+/* visa: mock-interview CTA */
+.visa__cta { margin-top: 22px; }
+
+/* chat: evaluation nudge under visa / funding / OPT answers */
+.msg__nudge { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: rgba(247,242,232,.72); }
+.msg__nudge a { color: var(--sunset); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Study in the USA at a glance ---- */
+.glance { padding: clamp(80px, 10vw, 130px) 0 clamp(60px, 8vw, 100px); background: var(--ivory); color: var(--ink); }
+.glance__grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(30px, 5vw, 80px); align-items: start; }
+.glance__k { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--crimson); }
+.glance__k span { width: 28px; height: 1.5px; background: currentColor; }
+.glance__head .display { margin-top: 14px; }
+.glance__note { margin-top: 18px; font-size: 14px; color: var(--muted); max-width: 26rem; }
+.glance__tablewrap { border-radius: 22px; background: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 30px 60px -40px rgba(11,22,38,.45); border: 1px solid var(--line); overflow: hidden; }
+.glance__table { width: 100%; border-collapse: collapse; }
+.glance__table th, .glance__table td { padding: 18px 24px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.glance__table tr:last-child th, .glance__table tr:last-child td { border-bottom: 0; }
+.glance__table th { width: 34%; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--crimson); }
+.glance__table td { font-family: var(--f-display); font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.45; color: var(--ink); }
+.glance__table tr:nth-child(even) { background: rgba(217,184,119,.07); }
+@media (max-width: 900px) { .glance__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .glance__table, .glance__table tbody, .glance__table tr, .glance__table th, .glance__table td { display: block; width: auto; }
+  .glance__table tr { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .glance__table th, .glance__table td { padding: 0; border: 0; }
+  .glance__table td { margin-top: 6px; }
+}
+
+/* ---- Quick answers (crawlable top 8, synced with the FAQPage schema) ---- */
+.quick { margin-top: clamp(50px, 7vw, 90px); }
+.quick__h { font-family: var(--f-display); font-weight: 380; font-size: clamp(1.6rem, 2.6vw, 2.3rem); letter-spacing: -.02em; margin-bottom: 8px; }
+.quick__list { border-top: 1px solid var(--line); }
+.qa--quick .qa__a p { max-width: 52rem; }
+
+/* ---- Evaluate your USA profile: roadmap form on the back of the USA Express card ---- */
+.note__back .lead__trust { font-weight: 700; color: #17301f; text-align: center; }
+.ask__grid > .quick { grid-column: 1 / -1; width: 100%; max-width: none; padding: 0; margin-left: 0; margin-right: 0; }

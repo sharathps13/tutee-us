@@ -1086,7 +1086,7 @@ html:has(.nav.is-hidden) .atlas__bar { top: 0; }
 .note__back .field__box:focus-within { background: #fff; border-color: var(--green); box-shadow: 0 0 0 4px rgba(44,118,80,.16); color: var(--green); }
 .note__back .field__row { grid-template-columns: 112px minmax(0, 1fr); }
 .note__back .lead__submit { margin-top: 2px; --h: 52px; }
-.note__back .lead__note { color: rgba(23,48,31,.72); }
+.note__back .lead__note { color: rgba(23,48,31,.72); } .note__back .lead__note--fine { color: rgba(23,48,31,.88); }
 .note__face[inert] { pointer-events: none; }
 
 @media (max-width: 1199px) {
@@ -1599,7 +1599,7 @@ html:has(.nav.is-hidden) .atlas__bar { top: 0; }
 .jt__halo { fill: rgba(229,138,78,.18); }
 /* ---- journey rail (desktop): section dots on the right; names on hover, the current one lit ---- */
 .jrail { position: fixed; right: 22px; top: 50%; z-index: 60; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; opacity: 0; pointer-events: none; transition: opacity .6s; }
-.jrail.on { opacity: 1; pointer-events: auto; }
+.jrail.on, .jrail:focus-within { opacity: 1; pointer-events: auto; }
 .jrail a { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; height: 28px; text-decoration: none; color: rgba(22,30,42,.5); font: 700 .62rem/1 var(--f-ui); letter-spacing: .2em; text-transform: uppercase; }
 .jrail a span { opacity: 0; transform: translateX(6px); transition: opacity .4s var(--ease), transform .4s var(--ease); white-space: nowrap; }
 .jrail a i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .4s, border-color .4s, transform .4s var(--ease); }

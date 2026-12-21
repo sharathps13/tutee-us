@@ -7,7 +7,7 @@ const COUNTRY = 'USA';
 const LEAD_SOURCE = 'USA Landing Page';
 const MAX_BODY = 20000;
 
-const UPSTREAM_TIMEOUT_MS = 9000;   // Netlify ends synchronous functions at 10 s by default
+const UPSTREAM_TIMEOUT_MS = 9000;   // keeps the visitor's wait short (Netlify allows synchronous functions up to 60 s)
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const clean = (v, n = 300) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -29,7 +29,7 @@ export default async (req) => {
   if (req.method !== 'POST') return json(405, { success: false, message: 'Use POST' });
   if (foreignOrigin(req)) return json(403, { success: false, message: 'Please use the form on our website.' });
   const url = process.env.APPS_SCRIPT_URL, token = process.env.APPS_SCRIPT_TOKEN;
-  if (!url || !token) return json(503, { success: false, message: 'Lead sheet is not configured' });
+  if (!url || !token) return json(503, { success: false, reason: 'not_configured', message: 'Lead sheet is not configured' });
 
   let raw;
   try { raw = await req.text(); } catch { return json(400, { success: false, message: 'Could not read the request' }); }
@@ -53,7 +53,7 @@ export default async (req) => {
     shortlist: clean(b.shortlist || b.university, 1500), course: clean(b.course, 300),
     lead_source: clean(b.form ? `${LEAD_SOURCE} – ${b.form}` : LEAD_SOURCE, 300),
     call_time: clean(b.call_time, 80), destination: clean(b.destination, 600),
-    message: clean(b.message || b.notes, 1500), page: clean(b.page, 200),
+    message: clean((b.lead_ref ? `Ref ${clean(b.lead_ref, 16)}. ` : '') + (b.message || b.notes || ''), 1500), page: clean(b.page, 200),
   };
 
   const ctl = new AbortController();
@@ -62,10 +62,11 @@ export default async (req) => {
     // Apps Script answers with a redirect to script.googleusercontent.com; fetch follows it
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), redirect: 'follow', signal: ctl.signal });
     const out = await r.json().catch(() => ({}));
-    if (!out.success) return json(502, { success: false, message: out.message || 'Lead sheet refused the enquiry' });
+    if (!out.success) return json(502, { success: false, reason: 'upstream_refused', message: out.message || 'Lead sheet refused the enquiry' });
     return json(200, { success: true, message: 'Saved', mailed: out.mailed !== false });
   } catch (e) {
-    return json(502, { success: false, message: 'Lead sheet unreachable' });
+    // Timed out or unreachable: Apps Script may still have saved the lead, so the browser marks its backup email.
+    return json(502, { success: false, reason: e && e.name === 'AbortError' ? 'upstream_timeout' : 'upstream_unreachable', message: 'Lead sheet unreachable' });
   } finally {
     clearTimeout(timer);
   }
