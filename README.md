@@ -26,6 +26,6 @@ Full rebuild: `python3 tools/build-css.py && python3 tools/build-usa.py && pytho
 - Reduced-motion users get the static layout with no pinning or WebGL animation.
 
 ## Photos
-Photographs are hotlinked from Wikimedia Commons (`thumb.wikimedia.org`, allowed in the CSP in `netlify.toml`).
+Photographs are self-hosted under `assets/img/photos/`; nothing is hot-linked, and the CSP in `netlify.toml` allows images from the site itself only.
 Their licences (CC BY / CC BY-SA) require the credits shown in the footer — keep them if photos are changed.
-To swap a photo, edit `tools/photos.json` and rebuild. For self-hosting, download the files into `assets/img/` and change the URLs.
+To swap a photo, add the file under `assets/img/photos/`, point the page at it and update the footer credit. (`tools/photos.json` and `tools/apply-photos.py` date from the hot-linked version.)

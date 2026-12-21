@@ -1,5 +1,5 @@
 # Tutee Connect — Study in the USA
-# Plain static site: no build step on Netlify. (The WebGL hero bundle assets/js/hero.js
+# Plain static site: no build step on Netlify. (The WebGL bundle assets/js/hero.js is not loaded by the current pages and answers 404; it
 # is pre-built from src/hero/ — see README.md if you change the 3D scene.)
 # One serverless function, netlify/functions/enquiry.mjs (/api/enquiry), forwards the lead form to the
 # Google Sheet. Set APPS_SCRIPT_URL and APPS_SCRIPT_TOKEN in the site's environment variables.
@@ -16,12 +16,20 @@
   to = "/universities.html"
   status = 301
 
+# Security headers. Only hosts the pages really use are allowed: Web3Forms is the browser-side
+# fallback in forms.js. Wikimedia, blob: and script.google.com were removed (nothing loads them;
+# leads reach Apps Script through /api/enquiry on the server). 'unsafe-inline' is still needed in
+# script-src for the inline scripts and the calculator's onsubmit in index.html, until those move
+# into files or get build-time hashes. microphone=(self) keeps the Ask Tutee voice button working.
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://thumb.wikimedia.org https://upload.wikimedia.org; font-src 'self'; connect-src 'self' https://api.web3forms.com https://script.google.com https://script.googleusercontent.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Permissions-Policy = "camera=(), microphone=(self), geolocation=()"
 
 [[headers]]
@@ -40,3 +48,113 @@
   for = "/assets/css/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# ---------------------------------------------------------- internal files (404)
+# publish = "." serves every tracked file. These paths are working files, not pages: docs,
+# build tooling, templates, Apps Script source, function source and archives. Answer them with
+# the site 404 page so they are neither readable nor indexed. No page loads anything under them.
+# The files stay in the repo; delete a rule to publish its path again.
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/.gitattributes"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/_archive/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/file/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tutee-usa-site.html"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tutee-usa-site"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/src/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/google-apps-script/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/ai-worker/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/news-worker/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/assets/data/README-news.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Tracked but unused files (not loaded by any page): answer 404 so they are not served.
+[[redirects]]
+  from = "/assets/js/chat.js"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Not loaded by the current pages (Dec 2026): the WebGL bundles and their data, and the scene images.
+[[redirects]]
+  from = "/assets/js/hero.js"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/assets/js/city.js"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/assets/js/hero-depth.js"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/assets/js/land-data.js"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/assets/img/scene/*"
+  to = "/404.html"
+  status = 404
+  force = true

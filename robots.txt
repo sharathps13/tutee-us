@@ -1,0 +1,6 @@
+# Tutee Connect — Study in the USA
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://usatutee.netlify.app/sitemap.xml

@@ -63,12 +63,12 @@
   // ---- "Evaluate my shortlist" → the free-counselling card in the footer ----
   function evaluate() {
     subs.forEach(function (fn) { try { fn(picks.slice()); } catch (e) {} }); // make sure the card's form has the list
-    if (document.getElementById('contact')) {
+    if (document.getElementById('evaluate-usa')) {
       // landing page (or the single-file build, where the router brings the landing view back)
-      var a = document.createElement('a'); a.href = '#contact'; a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
+      var a = document.createElement('a'); a.href = '#evaluate-usa'; a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { if (window.TCNote) window.TCNote.open(false); }, 1300);
     } else {
-      location.href = 'index.html#contact';
+      location.href = 'index.html#evaluate-usa';
     }
   }
 

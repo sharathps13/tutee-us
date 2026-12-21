@@ -140,11 +140,14 @@ for i, sv in enumerate(SVC):
             <p class="xp__tag">{sv['tag']}</p>
             <h3 class="xp__title">{sv['title']}</h3>
             <div class="xp__copy">{paras}</div>
-            <a class="xp__cta" href="#contact">Request this service <svg class="ico"><use href="#i-arrow"/></svg></a>
+            <a class="xp__cta" href="#evaluate-usa">Request this service <svg class="ico"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </li>''')
 s = s.replace('%%SERVICES%%', '\n'.join(panels))
+# page freshness for search engines (article:modified_time + WebPage.dateModified)
+import datetime as _dt
+s = s.replace('%%MODIFIED%%', _dt.datetime.now(_dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+00:00'))
 
 # STEM OPT ruler: one tick per month, grouped by the stage it belongs to
 s = s.replace('%%OPT_TICKS%%', ''.join(f'<i data-m="{m}" class="{"a" if m <= 12 else "b"}{" yr" if m % 12 == 0 else ""}"></i>' for m in range(1, 37)))
