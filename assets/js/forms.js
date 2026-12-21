@@ -162,6 +162,10 @@
     'Ladakh', 'Lakshadweep', 'Puducherry', 'Outside India'];
   var COURSES = ['MS in Computer Science', 'MS in Data Science / AI', 'MS in Engineering', 'MS in Business Analytics', 'MBA / Business & Management', 'Health / Public Health',
     'Bachelor\u2019s degree', 'PhD / Research', 'Not decided yet', 'Other'];
+  // "Get my free USA roadmap" form (home page, beside the USA Express card)
+  var DEGREES = ['Bachelor\u2019s', 'Master\u2019s (MS)', 'MBA', 'PhD'];
+  var INTAKES = ['Fall 2027', 'Spring 2028', 'Fall 2028', 'Not sure yet'];
+  var FIELDS = ['STEM', 'Business & Management', 'Healthcare', 'Other'];
   var CALL_TIMES = ['Morning (9 AM \u2013 12 PM)', 'Afternoon (12 \u2013 3 PM)', 'Evening (3 \u2013 6 PM)', 'Late evening (6 \u2013 9 PM)', 'Any time'];
 
   var CODES = [
@@ -183,7 +187,8 @@
       '<p class="field__err" id="' + uid + '-' + name + 'e" aria-live="polite"></p></div>';
   }
 
-  function fieldsHTML(uid) {
+  function fieldsHTML(uid, variant) {
+    var road = variant === 'roadmap';
     var opts = CODES.map(function (c) { return '<option value="' + c[1] + '" data-badge="' + c[0].split('/')[0] + '" data-label="' + esc(NAMES[c[0]] || c[0]) + '" data-sub="' + c[1] + '" data-short="' + c[0].split('/')[0] + ' ' + c[1] + '"' + (c[1] === '+91' ? ' selected' : '') + '>' + c[0] + ' (' + c[1] + ')</option>'; }).join('');
     return '' +
       '<input type="hidden" name="access_key" value="' + ACCESS_KEY + '">' +
@@ -193,12 +198,18 @@
       '<div class="lead__status" role="status" aria-live="polite" data-status hidden></div>' +
       '<label class="field"><span class="field__label">Your Name *</span><span class="field__box"><svg class="ico"><use href="#i-user"/></svg>' +
         '<input type="text" name="name" placeholder="Your Name *" autocomplete="name" required aria-describedby="' + uid + '-ne"><i class="field__flag" aria-hidden="true"></i></span><span class="field__err" id="' + uid + '-ne" aria-live="polite"></span></label>' +
-      '<div class="field field--phone"><label class="field__label" for="' + uid + '-cc">Phone Number *</label><span class="field__row">' +
+      '<div class="field field--phone"><label class="field__label" for="' + uid + '-cc">' + (road ? 'WhatsApp / Phone Number *' : 'Phone Number *') + '</label><span class="field__row">' +
         '<span class="field__box field__box--select"><select id="' + uid + '-cc" name="country_code" aria-label="Country code">' + opts + '</select></span>' +
-        '<span class="field__box"><svg class="ico"><use href="#i-phone"/></svg><input type="tel" name="phone_number" placeholder="Phone Number *" autocomplete="tel-national" inputmode="tel" required aria-label="Phone Number" aria-describedby="' + uid + '-pe"><i class="field__flag" aria-hidden="true"></i></span>' +
+        '<span class="field__box"><svg class="ico"><use href="#i-phone"/></svg><input type="tel" name="phone_number" placeholder="' + (road ? 'WhatsApp / Phone *' : 'Phone Number *') + '" autocomplete="tel-national" inputmode="tel" required aria-label="Phone Number" aria-describedby="' + uid + '-pe"><i class="field__flag" aria-hidden="true"></i></span>' +
       '</span><p class="field__err" id="' + uid + '-pe" aria-live="polite"></p></div>' +
       '<label class="field"><span class="field__label">Your Email *</span><span class="field__box"><svg class="ico"><use href="#i-mail"/></svg>' +
         '<input type="email" name="email" placeholder="Your Email *" autocomplete="email" required aria-describedby="' + uid + '-ee"><i class="field__flag" aria-hidden="true"></i></span><span class="field__err" id="' + uid + '-ee" aria-live="polite"></span></label>' +
+      (road ?
+      selectHTML(uid, 'degree_level', 'Degree level *', 'i-cap', DEGREES, 'Degree level', true) +
+      selectHTML(uid, 'target_intake', 'Target intake *', 'i-clock', INTAKES, 'Target intake', true) +
+      selectHTML(uid, 'field_of_interest', 'Field of interest *', 'i-grad', FIELDS, 'Field of interest', true) +
+      '<input type="hidden" name="university" value="" data-uni><input type="hidden" name="destination" value="General US Inquiry" data-destination>'
+      :
       selectHTML(uid, 'state', 'State *', 'i-pin', STATES, 'Select your state', true) +
       selectHTML(uid, 'course', 'Course *', 'i-cap', COURSES, 'Select a course', true) +
       selectHTML(uid, 'call_time', 'Preferred call time (IST) *', 'i-clock', CALL_TIMES, 'Select a time', true) +
@@ -206,9 +217,17 @@
         '<input type="hidden" name="university" value="" data-uni><input type="hidden" name="destination" value="General US Inquiry" data-destination>' +
         '<button type="button" class="field__box unis__btn is-empty" data-uni-btn aria-haspopup="dialog" aria-expanded="false" aria-labelledby="' + uid + '-ul ' + uid + '-uv">' +
           '<svg class="ico"><use href="#i-landmark"/></svg><span class="unis__val" id="' + uid + '-uv" data-uni-val>Universities (optional)</span>' +
-          '<span class="unis__n" data-uni-n hidden></span><svg class="unis__chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 8 10 12.5 14.5 8"/></svg></button></div>' +
+          '<span class="unis__n" data-uni-n hidden></span><svg class="unis__chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 8 10 12.5 14.5 8"/></svg></button></div>') +
       '<button class="btn btn--primary btn--block lead__submit" type="submit" data-submit><span data-submit-label>Submit Profile</span><svg class="ico"><use href="#i-arrow"/></svg></button>' +
-      '<p class="lead__note">Free immediate consultation.</p>';
+      (road ? '<p class="lead__note lead__trust">100% free evaluation \u2022 Reply within 24 hours from our Chennai or Dubai team \u2022 Zero hidden fees.</p>' : '<p class="lead__note">Free immediate consultation.</p>') +
+      '<p class="lead__note lead__note--fine">We use these details to contact you about studying in the USA by phone, WhatsApp or email. They reach our team through Netlify (our website host) and Google Workspace (Sheets and Gmail), or through Web3Forms if our server is unavailable. To see, correct or delete them, email <a href="mailto:info@tuteeconnect.com">info@tuteeconnect.com</a>. See our <a href="https://www.tuteeconnect.com/privacy-policy.html" target="_blank" rel="noopener">privacy policy</a>.</p>';
+  }
+
+  // 8-character reference for each submission (shown in the sheet message and the backup email subject)
+  function leadRef() {
+    var a = new Uint8Array(4);
+    try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 4; i++) a[i] = Math.floor(Math.random() * 256); }
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').toUpperCase();
   }
 
   function mount(form, opts) {
@@ -216,7 +235,8 @@
     var slot = form.querySelector('[data-form-slot]') || form;
     var uid = 'lf' + Math.random().toString(36).slice(2, 7);
     var extra = {};
-    slot.innerHTML = fieldsHTML(uid);
+    var road = opts.variant === 'roadmap';
+    slot.innerHTML = fieldsHTML(uid, opts.variant);
     var status = form.querySelector('[data-status]');
     var btn = form.querySelector('[data-submit]');
     var label = form.querySelector('[data-submit-label]');
@@ -321,7 +341,7 @@
     // ---- inline validation: checked when you leave a field, cleared as soon as it is fixed ----
     var cc = form.querySelector('select[name="country_code"]');
     if (window.TCSelect) window.TCSelect.enhance(cc, { search: true, placeholder: 'Search country or code', cls: 'tcs--cc' });
-    var SELS = ['state', 'course', 'call_time'];
+    var SELS = road ? ['degree_level', 'target_intake', 'field_of_interest'] : ['state', 'course', 'call_time'];
     SELS.forEach(function (n) {
       var el = form.elements[n]; if (!el) return;
       if (window.TCSelect) window.TCSelect.enhance(el, n === 'state' ? { search: true, placeholder: 'Search state' } : {});
@@ -426,6 +446,11 @@
       data.university = String(data.university || '').trim() || (selection.length ? selection.join(', ') : '');
       data.destination = data.university || 'General US Inquiry';
       // answers from the eligibility check (if the visitor took it) travel with the enquiry
+      if (road) { // the roadmap form's three choices travel as the course and the notes
+        extra['Degree level'] = data.degree_level || ''; extra['Target intake'] = data.target_intake || ''; extra['Field of interest'] = data.field_of_interest || '';
+        data.course = [data.degree_level, data.field_of_interest].filter(Boolean).join(' \u00b7 ');
+        delete data.degree_level; delete data.target_intake; delete data.field_of_interest;
+      }
       var extraTxt = Object.keys(extra).map(function (k) { return k + ': ' + extra[k]; }).join(' · ');
       Object.keys(extra).forEach(function (k) { data[k] = extra[k]; });
       var now = new Date();
@@ -438,25 +463,45 @@
         // field names the Apps Script reads
         shortlist: data.university || '', destination: data.university ? 'USA – ' + data.university : 'USA – general enquiry', message: extraTxt
       };
+      // One reference per submission travels to the sheet and to the backup email, so a lead that reaches
+      // both (when the first outcome was unknown) is easy to match up.
+      var ref = leadRef(); lead.lead_ref = ref;
       // Web3Forms email gets the same details in readable form
-      data.subject = 'New lead – ' + LEAD_SOURCE + ': ' + lead.name;
+      data.subject = 'New lead – ' + LEAD_SOURCE + ': ' + lead.name + ' [ref ' + ref + ']';
+      data['Lead ref'] = ref;
       data['Lead source'] = LEAD_SOURCE; data.State = lead.state; data['Shortlisted university'] = lead.university || '-';
       data.Course = lead.course; data['Preferred call time'] = lead.call_time; data['Submitted at'] = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
       delete data.state; delete data.university; delete data.course; delete data.call_time;
       btn.disabled = true; label.textContent = 'Evaluating Profile…'; form.classList.add('is-busy');
       try {
-        var sheetOk = false;
-        if (LEADS_URL) {
+        var sheetOk = false, json = null, useBackup = !LEADS_URL, unknown = false;
+        if (lead.botcheck) { json = { success: true }; useBackup = false; } // honeypot ticked: a bot, so nothing is sent
+        else if (LEADS_URL) {
           // Google Sheet + email to business@ via the site's own function (same origin, so the reply can be read)
           try {
-            var lr = await fetch(LEADS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(lead) });
+            // Stop waiting after 15 s. The outcome is then unknown, so the backup email is marked as a possible duplicate.
+            var ctl = window.AbortController ? new AbortController() : null;
+            var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+            var lr = await fetch(LEADS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(lead), signal: ctl ? ctl.signal : undefined });
+            clearTimeout(timer);
             var lj = await lr.json().catch(function () { return {}; });
             sheetOk = !!(lr.ok && lj && lj.success);
-            if (!sheetOk) console.error('Lead sheet error:', lj && lj.message);
-          } catch (e3) { console.error('Lead sheet error:', e3); }
+            if (!sheetOk) {
+              console.error('Lead sheet error:', lj && lj.message);
+              // A refusal (400 invalid details, 403, 413, 429 too many attempts) is shown to the visitor, so the
+              // function's checks cannot be bypassed. Anything else (a 5xx, or a 404/405 from a missing function) uses Web3Forms.
+              if ([400, 403, 413, 429].indexOf(lr.status) < 0) {
+                useBackup = true;
+                // The sheet surely has nothing only when the function is missing or the sheet refused or is not set up.
+                unknown = !(lr.status === 404 || lr.status === 405 || (lj && (lj.reason === 'not_configured' || lj.reason === 'upstream_refused')));
+              }
+              else json = { success: false, message: lr.status === 429 ? 'Too many attempts. Please wait a minute and try again.' : (lj && lj.message) || 'Please check your details and try again.' };
+            }
+          } catch (e3) { console.error('Lead sheet error:', e3); useBackup = true; unknown = true; }
         }
-        var json = { success: sheetOk };
-        if (!sheetOk) { // no sheet configured, or it failed: Web3Forms delivers the email
+        if (sheetOk) json = { success: true };
+        if (useBackup) { // no sheet configured, the function failed (anything but a refusal) or was unreachable: Web3Forms delivers the email
+          if (unknown) { data.subject = 'Possible duplicate – ' + data.subject; data.Note = 'The site could not confirm whether the lead sheet saved this enquiry. Check the sheet for ref ' + ref + ' before calling.'; }
           var res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
           json = await res.json();
         }

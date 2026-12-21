@@ -33,7 +33,8 @@
   function scrollToEl(el) {
     if (!el) return;
     // lazy images can load during the glide and shift the target, so settle onto it once more at the end
-    if (lenis) lenis.scrollTo(el, { duration: 1.5, force: true, onComplete: function () { if (Math.abs(el.getBoundingClientRect().top) > 4) lenis.scrollTo(el, { duration: .6, force: true }); } });
+    var off = -(parseFloat(getComputedStyle(el).scrollMarginTop) || 0); // keeps a section header clear of the floating navbar
+    if (lenis) lenis.scrollTo(el, { offset: off, duration: 1.5, force: true, onComplete: function () { if (Math.abs(el.getBoundingClientRect().top + off) > 4) lenis.scrollTo(el, { offset: off, duration: .6, force: true }); } });
     else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }
   /* land on a section instantly (arriving from another page with #id): pins add height
@@ -43,7 +44,7 @@
     var go = function () {
       if (hasGsap) ScrollTrigger.refresh();
       if (lenis && lenis.resize) lenis.resize();
-      var y = el.getBoundingClientRect().top + window.scrollY;
+      var y = el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
       if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
     };
     go(); [120, 450, 1000].forEach(function (t) { setTimeout(go, t); });
@@ -51,9 +52,9 @@
   window.TCJump = jumpTo;
   if (location.hash.length > 1 && location.hash.charAt(1) !== '/') {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    var startId = location.hash.slice(1);
+    var startId = location.hash.slice(1); if (startId === 'contact') startId = 'evaluate-usa'; // old links
     if (document.readyState === 'complete') jumpTo(startId); else window.addEventListener('load', function () { jumpTo(startId); });
-    if (startId === 'contact') window.addEventListener('load', function () { setTimeout(function () { if (window.TCNote) window.TCNote.open(false); }, 1400); });
+    if (startId === 'evaluate-usa') window.addEventListener('load', function () { setTimeout(function () { if (window.TCNote) window.TCNote.open(false); }, 1400); });
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -67,7 +68,7 @@
 
   /* ---------------- header, menu, route rail ---------------- */
   var nav = $('[data-nav]'), lastY = 0;
-  var lightSections = $$('.finder, .fund__cols, .earn, .visa, .stories, .faq');
+  var lightSections = $$('.finder, .fund__cols, .earn, .visa, .stories, .reviews, .glance, .faq, .tcf');
   var navState = {};
   function setCls(el, key, cls, on) { if (navState[key] !== on) { navState[key] = on; el.classList.toggle(cls, on); } }
   // batched to one run per frame; classes are only touched when they actually change
@@ -152,7 +153,7 @@
     var NAMES = { home: 'Arrival', why: 'Why the USA', destinations: 'Destinations', finder: 'Universities', services: 'Services', funding: 'Funding', visa: 'F-1 visa', 'stem-opt': 'STEM OPT', testimonials: 'Stories', faq: 'Ask us', contact: 'Next step' };
     var secs = $$('main > section[id]').filter(function (s) { return NAMES[s.id]; });
     var jt = $('[data-jt]'), rail = $('[data-jrail]');
-    var DARK = $$('.hero, .why, .dx, #destinations, #services, .fund__hero, .opt, #stem-opt, .final, #contact, .foot');
+    var DARK = $$('.hero, .why, .dx, #destinations, #services, .fund__hero, .opt, #stem-opt, .final, #evaluate-usa, .foot');
     // ---- rail
     var links = rail ? secs.map(function (sec) { var a = document.createElement('a'); a.href = '#' + sec.id; a.innerHTML = '<span>' + NAMES[sec.id] + '</span><i></i>'; rail.appendChild(a); return a; }) : [];
     // ---- thread
@@ -282,13 +283,17 @@
     setInert(back, true);
     // the name typed on the back is printed on the front of the card
     var nameOut = $('[data-note-name]', note), nameIn = $('input[name="name"]', back), nameDef = nameOut ? nameOut.textContent : '';
+    // the chosen intake is printed on the card too
+    var yearOut = $('[data-note-year]', note), intakeIn = back.elements.target_intake, yearDef = yearOut ? yearOut.textContent : '';
+    if (yearOut && intakeIn) intakeIn.addEventListener('change', function () { var v = intakeIn.value; yearOut.textContent = v && v !== 'Not sure yet' ? v : yearDef; });
+    back.addEventListener('reset', function () { setTimeout(function () { if (nameOut) { nameOut.textContent = nameDef; nameOut.classList.remove('is-set'); } if (yearOut) yearOut.textContent = yearDef; }, 0); });
     if (nameOut && nameIn) nameIn.addEventListener('input', function () { var v = nameIn.value.trim(); nameOut.textContent = v ? v.slice(0, 26) : nameDef; nameOut.classList.toggle('is-set', !!v); });
     front.addEventListener('click', function () { set(true, true); });
     closeBtn.addEventListener('click', function () { set(false, true); });
     back.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false, true); });
     // links to the enquiry form (CTAs, shortlist toast…) arrive with the note already turned over
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href="#contact"]'); if (!a || note.contains(a)) return;
+      var a = e.target.closest && e.target.closest('a[href="#evaluate-usa"], a[href="#contact"]'); if (!a || note.contains(a)) return;
       setTimeout(function () { set(true, false); }, 900);
     }, true);
     // tilt + light sheen follow the pointer
@@ -367,6 +372,7 @@
         else gsap.to(c, Object.assign({ duration: .7, ease: 'power3.out', overwrite: true }, to));
       });
       var name = tabs[a].getAttribute('data-name'), desc = tabs[a].getAttribute('data-desc'), num = ('0' + (a + 1)).slice(-2);
+      $$('[data-dx-cta-name]').forEach(function (n) { n.textContent = name; });
       if (instant || reduce || !window.gsap) { cityEl.textContent = name; descEl.textContent = desc; idxEl.textContent = num; return; }
       var dir = prev < a ? 1 : -1;
       gsap.timeline({ overwrite: true })
@@ -397,7 +403,8 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pcx && !pcx.hidden) shut(); });
       }
       var im = $('.pc__img', c) || $('img', c), big = $('img', pcx);
-      big.src = im.getAttribute('src') || im.currentSrc; // the full-size photo (cards themselves load the 800 px version) big.alt = im.alt || '';
+      big.src = im.getAttribute('src') || im.currentSrc; // the full-size photo (cards themselves load the 800 px version)
+      big.alt = im.alt || '';
       $('h4', pcx).textContent = $('.pc__title', c).textContent;
       $('p', pcx).textContent = $('.pc__desc', c).textContent;
       $('small', pcx).textContent = $('.pc__loc span', c).innerHTML.replace(/<br\s*\/?>/i, ' · ').replace(/&amp;/g, '&');
@@ -865,7 +872,7 @@
   (function paper() {
     var tkr = $('[data-tkr]'), wrap = $('[data-paper]'); if (!tkr || !wrap) return;
     var sheet = $('[data-paper-sheet]', wrap), body = $('[data-paper-body]', wrap), lastFocus = null;
-    var CTA = { contact: ['Claim free counselling', '#contact'], opt: ['Explore STEM OPT', '#stem-opt'], loans: ['See our loan partners', '#funding'], calc: ['Try the earnings calculator', '#funding'], finder: ['Find a university', '#finder'] };
+    var CTA = { contact: ['Claim free counselling', '#evaluate-usa'], opt: ['Explore STEM OPT', '#stem-opt'], loans: ['See our loan partners', '#funding'], calc: ['Try the earnings calculator', '#funding'], finder: ['Find a university', '#finder'] };
     var data = window.TC_NEWS || { editions: [] }, eds = [], cur = 0;
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -1006,7 +1013,7 @@
       var q = $('summary span', d).textContent.trim();
       return { t: d.getAttribute('data-topic'), q: q, a: $('.qa__a', d).innerHTML, cta: d.getAttribute('data-cta'), k: tokens(q + ' ' + d.getAttribute('data-k')), qk: tokens(q) };
     });
-    var CTA = { contact: ['Claim free counselling', '#contact'], finder: ['Find a university', '#finder'], calc: ['Try the earnings calculator', '#funding'], loans: ['See our loan partners', '#funding'], opt: ['Explore STEM OPT', '#stem-opt'], plan: ['Plan my timeline', '#contact'] };
+    var CTA = { contact: ['Claim free counselling', '#evaluate-usa'], finder: ['Find a university', '#finder'], calc: ['Try the earnings calculator', '#funding'], loans: ['See our loan partners', '#funding'], opt: ['Explore STEM OPT', '#stem-opt'], plan: ['Plan my timeline', '#evaluate-usa'] };
     var asked = {}, cursor = 0, topic = null, busy = false, hist = [];
     // optional live AI for questions outside the playbook: set data-ai-endpoint on [data-ask] (or window.TC_ASK_ENDPOINT) to the deployed worker URL
     var AI = window.TC_ASK_ENDPOINT || root.getAttribute('data-ai-endpoint') || '';
@@ -1044,6 +1051,8 @@
       var acts = '<span class="msg__acts">';
       if (item.cta && CTA[item.cta]) acts += '<a class="msg__cta" href="' + CTA[item.cta][1] + '">' + CTA[item.cta][0] + ' →</a>';
       acts += '</span>';
+      // visa, funding and OPT answers end with an invitation to a free evaluation
+      if (item.t === 'Visa' || item.t === 'Costs' || item.t === 'Work' || item.cta === 'opt') acts += '<p class="msg__nudge">Want a counsellor to review your GPA, budget, and F-1 timeline? <a href="#evaluate-usa">Book your free evaluation →</a></p>';
       var r = bubble('bot', '<span class="msg__tag">' + ({ Admissions: 'Admissions', Visa: 'F-1 Visa', Costs: 'Costs & funding', Work: 'Work after study', Life: 'Life in the USA', Tutee: 'About us', USA: 'About the USA' }[item.t] || item.t).replace('&', '&amp;') + '</span>' + item.a + acts); reveal(r);
     }
     function ask(text, item) {
@@ -1065,7 +1074,7 @@
               clearTimeout(to); dots.remove(); if (!j || !j.answer) throw new Error('empty');
               var body = esc(String(j.answer).slice(0, 1600)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
               hist.push({ q: text.trim(), a: String(j.answer).slice(0, 600) });
-              var r = bubble('bot', '<span class="msg__tag msg__tag--ai">AI answer</span>' + body + '<span class="msg__acts"><a class="msg__cta" href="#contact">Talk to a counsellor →</a></span>'); reveal(r);
+              var r = bubble('bot', '<span class="msg__tag msg__tag--ai">AI answer</span>' + body + '<span class="msg__acts"><a class="msg__cta" href="#evaluate-usa">Talk to a counsellor →</a></span>'); reveal(r);
               busy = false; renderChips();
             })
             .catch(function () { clearTimeout(to); dots.remove(); busy = false; noMatch(text, ranked); });
@@ -1082,7 +1091,7 @@
         var near = ranked.slice(0, 3).filter(function (r) { return r.s > 0; }).map(function (r) { return r.it; });
         if (!near.length) near = KB.filter(function (k) { return !asked[k.q]; }).slice(0, 3);
         var wa = 'https://wa.me/917358364959?text=' + encodeURIComponent('Hi Tutee Connect, I have a question: ' + text.trim());
-        bubble('bot', 'Good question! I don’t have a ready answer for that one, and I’d rather not guess. Our counsellors can answer it personally.<span class="msg__acts"><a class="msg__cta" href="#contact">Ask a counsellor →</a><a class="msg__cta msg__cta--wa" href="' + wa + '" target="_blank" rel="noopener">Ask on WhatsApp</a></span><span class="msg__near">Or one of these might help:</span>');
+        bubble('bot', 'Good question! I don’t have a ready answer for that one, and I’d rather not guess. Our counsellors can answer it personally.<span class="msg__acts"><a class="msg__cta" href="#evaluate-usa">Ask a counsellor →</a><a class="msg__cta msg__cta--wa" href="' + wa + '" target="_blank" rel="noopener">Ask on WhatsApp</a></span><span class="msg__near">Or one of these might help:</span>');
         renderChips(near, true); busy = false;
       }, 800);
     }
@@ -1147,8 +1156,9 @@
       word.style.setProperty('--word-w', w.toFixed(1) + 'px');
       var wy = top + imgH * (vw / vh < .9 ? .265 : .43);
       // phones: the word must clear the headline block below it (short screens push the copy up into it)
-      var copy = $('.hero__copy', stage.parentNode) || $('.hero__copy');
-      if (copy && vw < 761) {
+      // desktop: the right-hand column (lede, CTAs, proof) is what rises highest, so the word must clear that instead
+      var copy = vw < 761 ? ($('.hero__copy', stage.parentNode) || $('.hero__copy')) : $('.hero__side', stage.parentNode);
+      if (copy) {
         var cTop = copy.getBoundingClientRect().top - stage.getBoundingClientRect().top, half = w / RATIO * .62;
         var minY = 86 + half; // under the header bar
         if (wy + half > cTop - 10) wy = Math.max(minY, cTop - 10 - half);
@@ -1428,3 +1438,6 @@
     if ((atTop || atEnd) && window.TCLenis) { e.preventDefault(); window.TCLenis.scrollTo(window.scrollY + e.deltaY, { immediate: false }); }
   }, { passive: false });
 })();
+
+/* footer: the copyright year is always the current one */
+[].forEach.call(document.querySelectorAll('[data-year]'), function (n) { n.textContent = new Date().getFullYear(); });

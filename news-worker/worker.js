@@ -25,7 +25,7 @@ async function refresh(env) {
   const all = [];
   for (const f of feeds) {
     try {
-      const r = await fetch(f.url, { headers: { 'user-agent': 'TuteeTimes/1.0 (+https://tuteeconnect.com)' } });
+      const r = await fetch(f.url, { headers: { 'user-agent': 'TuteeTimes/1.0 (+https://www.tuteeconnect.com)' } });
       if (!r.ok) continue;
       const xml = await r.text();
       for (const it of parse(xml)) {
