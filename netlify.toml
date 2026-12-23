@@ -10,6 +10,19 @@
 [functions]
   directory = "netlify/functions"
 
+# UAE page: /ae shows the UAE version of this page (assets/js/region.js reads the address), like the other
+# Tutee Connect country pages. /api/geo (netlify/functions/geo.mjs) tells region.js the visitor's country.
+[[redirects]]
+  from = "/ae"
+  to = "/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/ae/*"
+  to = "/:splat"
+  status = 200
+  force = true
+
 # Old SPA hash links (pageus.netlify.app/#/universities) are handled in index.html.
 [[redirects]]
   from = "/universities"

@@ -496,3 +496,185 @@ a.tcf-row:hover b, a.tcf-row:focus-visible b { color: var(--tcf-red); }
 /* reviews section (old two-row marquee design) */
 .reviews { padding: clamp(90px, 11vw, 140px) 0 clamp(60px, 8vw, 100px); background: var(--ivory); color: var(--ink); }
 .foot--ref .tcf { z-index: 61; } /* above the section rail on the right */
+
+/* ===== Regional content: India (default, also the rest of the world) / UAE — set by assets/js/region.js ===== */
+html:not(.r-ae) [data-only="ae"], html.r-ae [data-only="in"] { display: none !important; }
+.foot--ref .tcf-card { display: flex; flex-direction: column; }
+html.r-ae .foot--ref .tcf-row--ae { order: -1; border-top: 0; }
+html.r-ae .foot--ref .tcf-row--wa { order: 0; border-top: 1px solid #edf0f3; }
+html.r-ae .foot--ref .tcf-row--in { order: 1; }
+.foot__region a { color: var(--peach); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.foot__region a:hover { color: #fff; }
+html.r-ae .foot--ref .tcf-row--dxb { order: -1; border-top: 0; } html.r-ae .foot--ref .tcf-card:has(.tcf-row--dxb) > .tcf-row:first-child { border-top: 1px solid #edf0f3; }
+
+/* =====================================================================
+   PHONE LAYOUTS (html.m-flat, set in the page head for screens ≤ 760px at load).
+   Picks from the 23 Dec review: 1A hero text first · 2A open passport · 4A map + postcard swipe ·
+   6C service photo cards · 9B swipe visa steps · 11C single moving review row · 12A tidier glance rows ·
+   14A flip card kept. Desktop and tablet are untouched.
+   ===================================================================== */
+/* 1A — hero: photo band on top, then the copy, buttons and figures; no pinned scroll scene */
+html.m-flat .hero { height: auto; }
+html.m-flat .hero__stage { position: relative; height: auto; min-height: 0; overflow: visible; background: var(--navy); }
+html.m-flat .hero__frame { position: relative; inset: auto; display: flex; flex-direction: column; }
+html.m-flat .hero__scene { position: relative; inset: auto; height: clamp(300px, 54svh, 480px); overflow: hidden; flex: none; }
+html.m-flat .hero__veil { inset: 0 0 auto; height: clamp(300px, 54svh, 480px); background: linear-gradient(180deg, rgba(8,20,36,.55) 0%, rgba(8,20,36,0) 22%, rgba(8,20,36,0) 62%, var(--navy) 100%); }
+html.m-flat .hero__night, html.m-flat .hero__mist, html.m-flat .hero__scroll, html.m-flat .hero__credit { display: none; }
+html.m-flat .hero__word { top: 30% !important; width: 74vw !important; }
+html.m-flat .hero__copy { position: relative; left: auto; right: auto; bottom: auto; margin: -18px 0 0; padding-bottom: 26px; display: block; isolation: auto; }
+html.m-flat .hero__copy::before { display: none; }
+html.m-flat .hero__title, html.m-flat .hero__lede, html.m-flat .hero__kicker, html.m-flat .hero__side .proof { text-shadow: none; }
+html.m-flat .hero__kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sunset); margin-bottom: 10px; }
+html.m-flat .hero__title { font-size: clamp(2rem, 9vw, 2.6rem); }
+html.m-flat .hero__side { max-width: none; margin-top: 12px; display: flex; flex-direction: column; }
+html.m-flat .hero__lede { order: 1; } html.m-flat .hero__ctas { order: 2; } html.m-flat .hero__side .proof { order: 3; }
+html.m-flat .hero__lede { font-size: 15px; line-height: 1.55; }
+html.m-flat .hero__ctas { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 10px; margin-top: 20px; }
+html.m-flat .hero__ctas .btn { --h: 50px; width: 100%; justify-content: center; padding: 0 18px; font-size: 14.5px; flex: none; }
+html.m-flat .hero__ctas .btn .btn__spark { display: inline-block; }
+html.m-flat .hero__ctas .lbl-l { display: inline; } html.m-flat .hero__ctas .lbl-s { display: none; }
+@media (max-width: 359px) { html.m-flat .hero__ctas .lbl-l { display: none; } html.m-flat .hero__ctas .lbl-s { display: inline; } }
+html.m-flat .hero__side .proof { margin: 22px 0 0; }
+html.m-flat .hero__side .proof li { flex: 1; }
+html.m-flat .hero__side .proof b { font-size: 1.55rem; }
+html.m-flat .hero__side .proof span { font-size: 9.5px; letter-spacing: .08em; }
+html.m-flat .hero__copy, html.m-flat .hero__scroll { margin-bottom: 0; }
+html.m-flat .tkr { position: relative; left: auto; right: auto; bottom: auto; margin: 0 0 4px; flex: none; }
+/* 2A — passport: already open and in the page flow; the stamps land as it comes into view */
+html.m-flat .hero__after { position: relative; inset: auto; opacity: 1 !important; transform: none !important; pointer-events: auto; height: auto; display: block; background: var(--navy); }
+html.m-flat .pp-wrap { height: auto; padding-top: 44px; padding-bottom: 76px; }
+html.m-flat .pp-scene { --pw: min(calc(100vw - 2 * var(--gutter)), 440px); --ph: calc(var(--pw) * .74); }
+html.m-flat .pp-hint { transform: translate(-50%, 115%); white-space: normal; width: 100%; }
+/* 4A — destinations: heading, a short map band, the city, then postcards you swipe; no pinned flight */
+html.m-flat .dx__pin { height: auto; min-height: 0; display: flex; flex-direction: column; padding: 64px 0 40px; }
+html.m-flat .dx__ui { display: contents; }
+html.m-flat .dx__head { order: 1; padding: 0 var(--gutter); max-width: none; }
+html.m-flat .dx__title { font-size: clamp(1.6rem, 7vw, 2rem); }
+html.m-flat .dx__map { order: 2; position: relative; inset: auto; flex: none; width: auto; height: clamp(170px, 50vw, 230px); margin: 18px var(--gutter) 0; border-radius: 18px; border: 1px solid rgba(247,242,232,.12); background: #081321; }
+html.m-flat .dx__shade, html.m-flat .dx__hint { display: none; }
+html.m-flat .dx__now { order: 7; align-self: stretch; padding: 18px var(--gutter) 0; margin: 0; max-width: none; text-align: center; }
+html.m-flat .dx__idx { display: none; }
+html.m-flat .dx__cta { display: inline-flex; margin-top: 4px; }
+html.m-flat .dx__stack { order: 4; position: relative; z-index: 3; left: auto; right: auto; top: auto; width: auto; aspect-ratio: auto; transform: none !important; display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding: 18px var(--gutter) 8px; scrollbar-width: none; perspective: 1200px; }
+html.m-flat .dx__stack::-webkit-scrollbar { display: none; }
+html.m-flat .dx__stack .pc { position: relative; inset: auto; flex: 0 0 min(72vw, 300px); aspect-ratio: 3 / 4; scroll-snap-align: start; transform: none !important; opacity: 1 !important; visibility: visible !important; }
+html.m-flat .dx__stack .pc:last-child { margin-right: var(--gutter); }
+html.m-flat .dx__stack .pc:not(.is-active) .pc__face { filter: brightness(.7); }
+html.m-flat .dx__stack .pc__face { transition: filter .4s; }
+html.m-flat .dx__tabs { order: 5; margin-top: 14px; }
+html.m-flat .dx__dots { order: 6; }
+/* 6C — services: each service is an open photo card; swipe sideways */
+html.m-flat .svc__body.wrap { padding-inline: 0; }
+html.m-flat .xp.xp--swipe { height: auto; flex-direction: row; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding: 6px var(--gutter) 6px; scrollbar-width: none; container-type: normal; align-items: stretch; }
+html.m-flat .xp.xp--swipe::-webkit-scrollbar { display: none; }
+html.m-flat .xp--swipe .xp__p { flex: 0 0 min(84vw, 360px); display: flex; flex-direction: column; scroll-snap-align: start; border-radius: 22px; border-color: rgba(229,138,78,.3); }
+html.m-flat .xp--swipe .xp__p:last-child { margin-right: var(--gutter); }
+html.m-flat .xp--swipe .xp__bg { position: relative; inset: auto; z-index: 0; opacity: 1; height: 200px; flex: none; overflow: hidden; }
+html.m-flat .xp--swipe .xp__bg img { height: 100% !important; aspect-ratio: auto !important; margin-top: 0 !important; transform: none; object-fit: cover; }
+html.m-flat .xp--swipe .xp__bg::after { background: linear-gradient(180deg, rgba(11,26,43,0) 50%, rgba(12,28,47,.9) 92%, #0c1c2f 100%) !important; }
+html.m-flat .xp--swipe .xp__face { position: relative; z-index: 1; margin-top: -22px; padding: 0 20px; cursor: default; pointer-events: none; }
+html.m-flat .xp--swipe .xp__name { font-size: 1.3rem; color: #fff; }
+html.m-flat .xp--swipe .xp__plus { display: none; }
+html.m-flat .xp--swipe .xp__body { flex: 1; display: block; padding: 0 20px; }
+html.m-flat .xp--swipe .xp__inner { display: flex; flex-direction: column; height: 100%; padding: 12px 0 22px; overflow: visible; }
+html.m-flat .xp--swipe .xp__copy p { font-size: 14.5px; line-height: 1.58; }
+html.m-flat .xp--swipe .xp__cta { margin-top: auto; align-self: flex-start; transform: translateY(18px); margin-bottom: 18px; }
+.swipe-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.swipe-dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(247,242,232,.3); cursor: pointer; transition: width .3s, background .3s; }
+.swipe-dots i.is-on { width: 20px; background: var(--sunset); }
+/* 9B — F-1 visa: the numbered rail stays; the four step cards swipe and the rail follows */
+html.m-flat .visa--swipe .visa__panels { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); margin: 22px calc(var(--gutter) * -1) 18px; padding: 4px var(--gutter) 14px; background: none; box-shadow: none; border-radius: 0; scrollbar-width: none; }
+html.m-flat .visa--swipe .visa__panels::-webkit-scrollbar { display: none; }
+html.m-flat .visa--swipe .visa__panels::before { display: none; }
+html.m-flat .visa--swipe .visa__panels > [role="tabpanel"] { position: relative; flex: 0 0 86%; scroll-snap-align: start; min-height: 0; padding: 24px 22px 24px 26px; border-radius: 20px; background: #fffdf8; box-shadow: 0 24px 44px -34px rgba(19,33,42,.6), inset 0 0 0 1px rgba(19,33,42,.07); animation: none; }
+html.m-flat .visa--swipe .visa__panels > [role="tabpanel"]:last-child { margin-right: var(--gutter); }
+html.m-flat .visa--swipe .visa__panels > [role="tabpanel"]::before { content: ''; position: absolute; left: 0; top: 20px; bottom: 20px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--gold), var(--crimson)); }
+html.m-flat .visa--swipe .visa__panels h3 { font-size: 1.45rem; line-height: 1.15; }
+html.m-flat .visa--swipe .visa__panels p { font-size: 15px; }
+/* 11B — reviews: one card at a time at full width, ‹ › arrows and dots; nothing moves by itself */
+html.m-flat .reviews__rows .mq--r { display: none; }
+html.m-flat .mq.mq--swipe { overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-padding-inline: var(--gutter); padding: 14px var(--gutter); scrollbar-width: none; }
+html.m-flat .mq.mq--swipe::-webkit-scrollbar { display: none; }
+html.m-flat .mq--swipe .mq__track { animation: none !important; transform: none !important; gap: 12px; padding: 0; }
+html.m-flat .mq--swipe .rv[aria-hidden="true"] { display: none; }
+html.m-flat .mq--swipe .rv { width: calc(100vw - 2 * var(--gutter) - 24px); max-width: 420px; scroll-snap-align: start; padding: 26px 22px 22px; gap: 18px; opacity: 1 !important; transform: none !important; }
+html.m-flat .mq--swipe .rv:last-child { margin-right: var(--gutter); }
+html.m-flat .rv blockquote { font-size: 15.5px; line-height: 1.6; }
+.rvnav { display: none; }
+html.m-flat .rvnav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px var(--gutter) 0; }
+.rvnav__b { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(19,33,42,.25); background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.rvnav__b .ico { width: 18px; height: 18px; }
+.rvnav .swipe-dots { margin: 0; }
+.swipe-dots--ink i { background: rgba(19,33,42,.25); }
+html.m-flat .reviews__sub span { display: none; }
+/* 12A — at a glance: label above value, tighter rows */
+html.m-flat .glance { padding: 64px 0 56px; }
+html.m-flat .glance__table, html.m-flat .glance__table tbody, html.m-flat .glance__table tr, html.m-flat .glance__table th, html.m-flat .glance__table td { display: block; width: auto; }
+html.m-flat .glance__table tr { padding: 13px 18px; border-bottom: 1px solid var(--line); }
+html.m-flat .glance__table tr:last-child { border-bottom: 0; }
+html.m-flat .glance__table th, html.m-flat .glance__table td { padding: 0; border: 0; }
+html.m-flat .glance__table th { font-size: 11px; letter-spacing: .1em; }
+html.m-flat .glance__table td { margin-top: 4px; font-size: 15.5px; line-height: 1.45; }
+
+/* 3B — why the USA: photo band, the paragraph, the four reasons as icon tiles (2 × 2), then the eligibility button */
+.why__ic { display: none; }
+html.m-flat .why__pin { display: flex; flex-direction: column; padding-bottom: 44px; }
+html.m-flat .why__pano { order: 1; height: clamp(220px, 62vw, 300px) !important; max-height: none; }
+html.m-flat .why__intro { display: contents; }
+html.m-flat .why__intro h2 { order: 2; padding: 30px var(--gutter) 0; }
+html.m-flat .why__lede { order: 3; padding: 0 var(--gutter); margin-top: 14px; }
+html.m-flat .why__reasons { order: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 24px 0 0; padding: 0 var(--gutter); }
+html.m-flat .why__reasons li { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 14px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(247,242,232,.12); min-height: 118px; }
+html.m-flat .why__reasons li::before, html.m-flat .why__reasons li::after { display: none !important; }
+html.m-flat .why__ic { display: grid; width: 38px; height: 38px; padding: 9px; border-radius: 11px; background: rgba(229,138,78,.16); color: var(--peach); }
+html.m-flat .why__reasons .why__n { font-size: 15px; font-weight: 800; line-height: 1.3; letter-spacing: 0; text-transform: none; font-family: var(--f-ui); }
+html.m-flat .why__cta { display: none; } /* the eligibility box right under the section carries the same line and button */
+html.m-flat .why__credit { order: 6; }
+/* 7C — funding: photo header with the heading on it, scholarships as a checklist, a slimmer loans band */
+html.m-flat .fund__hero { height: 300px; }
+html.m-flat .fund__cols { display: flex; flex-direction: column; gap: 0; padding-top: 34px; padding-bottom: 40px; }
+html.m-flat .fund__intro { display: contents; }
+html.m-flat .fund__intro .fund__h { order: 1; font-size: 1.65rem; }
+html.m-flat .fund__intro > p { order: 2; margin-bottom: 8px; font-size: 15px; }
+html.m-flat .fund__list { order: 3; margin: 8px 0 0; padding: 0; list-style: none; }
+html.m-flat .fund__list li { position: relative; padding: 14px 0 14px 36px; border: 0; border-bottom: 1px solid rgba(19,33,42,.12); opacity: 1 !important; transform: none !important; }
+html.m-flat .fund__list li:last-child { border-bottom: 0; }
+html.m-flat .fund__list li::before { content: '✓'; position: absolute; left: 0; top: 16px; width: 24px; height: 24px; border-radius: 7px; background: rgba(180,35,53,.1); color: var(--crimson); display: grid; place-items: center; font-size: 13px; font-weight: 900; }
+html.m-flat .fund__list h4 { font-family: var(--f-ui); font-weight: 800; font-size: 16px; }
+html.m-flat .fund__list p { font-size: 14.5px; line-height: 1.55; }
+html.m-flat .fund__intro > .btn { order: 4; margin-top: 18px; width: 100%; justify-content: center; }
+html.m-flat .loans { padding: 38px 0 30px; }
+html.m-flat .loans__grid { gap: 16px; }
+html.m-flat .loans__grid p { font-size: 15px; }
+html.m-flat .loans__side .btn { width: 100%; justify-content: center; }
+html.m-flat .loans__side { justify-self: stretch; }
+html.m-flat .loans__band { margin-top: 24px; }
+/* 10A — STEM OPT: a 12 + 24 bar you tap; each part lights up its stage card. Highlights open as rows; eligibility is a checklist */
+.opt__tap { display: none; }
+html.m-flat .opt__eq, html.m-flat .opt__track { display: none; }
+html.m-flat .opt__tap { display: block; margin-top: 26px; }
+html.m-flat .opt__tapbar { display: flex; gap: 4px; height: 54px; }
+html.m-flat .opt__tapbar button { border: 0; border-radius: 12px; color: #fff; font: 800 13px/1.15 var(--f-ui); padding: 0 10px; cursor: pointer; transition: filter .3s, opacity .3s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+html.m-flat .opt__tapbar button b { font-family: var(--f-display); font-weight: 400; font-size: 1.35rem; }
+html.m-flat .opt__tapbar button:first-child { flex: 1; background: var(--sunset); }
+html.m-flat .opt__tapbar button:last-child { flex: 2; background: var(--crimson); }
+html.m-flat .opt__tapbar button.is-off { filter: saturate(.25) brightness(.65); }
+html.m-flat .opt__tapticks { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: rgba(247,242,232,.6); }
+html.m-flat .opt__miles { grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+html.m-flat .opt__mile { padding: 16px 18px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(247,242,232,.1); cursor: pointer; transition: border-color .3s, background-color .3s; }
+html.m-flat .opt__mile.is-lit { border-color: var(--sunset); background: rgba(229,138,78,.1); }
+html.m-flat .opt__bracket { display: none; }
+html.m-flat .opt__mile h3 { font-size: 1.3rem; }
+html.m-flat .opt__mile p:last-child { font-size: 14.5px; }
+html.m-flat .opt__hls { grid-template-columns: 1fr; gap: 10px; }
+html.m-flat .opt__hl-btn { padding: 16px; border: 1px solid rgba(247,242,232,.14); border-radius: 16px; position: relative; transform: none !important; }
+html.m-flat .opt__pop { position: static !important; transform: none !important; opacity: 1 !important; visibility: visible !important; width: auto !important; display: none; margin-top: 8px; box-shadow: none; }
+html.m-flat .opt__hl.is-open .opt__pop { display: block; }
+html.m-flat .opt__fine { grid-template-columns: 1fr; gap: 20px; }
+html.m-flat .opt__req li { font-size: 14.5px; }
+/* 15A — footer: same order as desktop (brand and figures, Explore, Destinations, Talk to us), tighter spacing */
+html.m-flat .foot--ref .tcf-grid { gap: 26px !important; }
+html.m-flat .foot--ref .tcf-h { margin-top: 0 !important; }
+html.m-flat .foot--ref .tcf-links a { min-height: 44px !important; }
+html.m-flat .foot--ref .tcf-chip { min-height: 44px; }
+html.m-flat .foot--ref .tcf-row { padding-top: 9px; padding-bottom: 9px; }

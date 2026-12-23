@@ -156,6 +156,10 @@
      (no server), or if the function fails, the enquiry goes by Web3Forms email instead. */
   var LEADS_URL = window.TC_LEADS_URL || (/^https?:$/.test(location.protocol) ? '/api/enquiry' : '');
   var LEAD_SOURCE = 'USA landing page';
+  // Regional version (assets/js/region.js): India (default, also the rest of the world) or UAE
+  function REG() { return window.TC_REGION === 'ae' ? 'ae' : 'in'; }
+  function SOURCE() { return LEAD_SOURCE + ' \u2013 ' + (REG() === 'ae' ? 'UAE' : 'India'); }
+  var EMIRATES = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain', 'Outside the UAE'];
   var STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala',
     'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
     'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
@@ -189,7 +193,7 @@
 
   function fieldsHTML(uid, variant) {
     var road = variant === 'roadmap';
-    var opts = CODES.map(function (c) { return '<option value="' + c[1] + '" data-badge="' + c[0].split('/')[0] + '" data-label="' + esc(NAMES[c[0]] || c[0]) + '" data-sub="' + c[1] + '" data-short="' + c[0].split('/')[0] + ' ' + c[1] + '"' + (c[1] === '+91' ? ' selected' : '') + '>' + c[0] + ' (' + c[1] + ')</option>'; }).join('');
+    var opts = CODES.map(function (c) { return '<option value="' + c[1] + '" data-badge="' + c[0].split('/')[0] + '" data-label="' + esc(NAMES[c[0]] || c[0]) + '" data-sub="' + c[1] + '" data-short="' + c[0].split('/')[0] + ' ' + c[1] + '"' + (c[1] === (REG() === 'ae' ? '+971' : '+91') ? ' selected' : '') + '>' + c[0] + ' (' + c[1] + ')</option>'; }).join('');
     return '' +
       '<input type="hidden" name="access_key" value="' + ACCESS_KEY + '">' +
       '<input type="hidden" name="subject" value="New Lead from Tutee Connect Landing Page!">' +
@@ -210,9 +214,9 @@
       selectHTML(uid, 'field_of_interest', 'Field of interest *', 'i-grad', FIELDS, 'Field of interest', true) +
       '<input type="hidden" name="university" value="" data-uni><input type="hidden" name="destination" value="General US Inquiry" data-destination>'
       :
-      selectHTML(uid, 'state', 'State *', 'i-pin', STATES, 'Select your state', true) +
+      (REG() === 'ae' ? selectHTML(uid, 'state', 'Emirate *', 'i-pin', EMIRATES, 'Select your emirate', true) : selectHTML(uid, 'state', 'State *', 'i-pin', STATES, 'Select your state', true)) +
       selectHTML(uid, 'course', 'Course *', 'i-cap', COURSES, 'Select a course', true) +
-      selectHTML(uid, 'call_time', 'Preferred call time (IST) *', 'i-clock', CALL_TIMES, 'Select a time', true) +
+      selectHTML(uid, 'call_time', 'Preferred call time (' + (REG() === 'ae' ? 'UAE time' : 'IST') + ') *', 'i-clock', CALL_TIMES, 'Select a time', true) +
       '<div class="field field--uni" data-uniwrap><span class="field__label" id="' + uid + '-ul">Shortlisted universities</span>' +
         '<input type="hidden" name="university" value="" data-uni><input type="hidden" name="destination" value="General US Inquiry" data-destination>' +
         '<button type="button" class="field__box unis__btn is-empty" data-uni-btn aria-haspopup="dialog" aria-expanded="false" aria-labelledby="' + uid + '-ul ' + uid + '-uv">' +
@@ -341,6 +345,17 @@
     // ---- inline validation: checked when you leave a field, cleared as soon as it is fixed ----
     var cc = form.querySelector('select[name="country_code"]');
     if (window.TCSelect) window.TCSelect.enhance(cc, { search: true, placeholder: 'Search country or code', cls: 'tcs--cc' });
+    document.addEventListener('tc-region', function () {
+      var st = form.elements.state, tm = form.elements.call_time, cc0 = form.elements.country_code, ph = form.elements.phone_number;
+      if (st && !st.value) {
+        var ae = REG() === 'ae', list = ae ? EMIRATES : STATES;
+        st.innerHTML = '<option value="">' + (ae ? 'Select your emirate' : 'Select your state') + '</option>' + list.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+        st.setAttribute('aria-label', ae ? 'Emirate' : 'State');
+        var lb = st.closest('.field') && st.closest('.field').querySelector('.field__label'); if (lb) lb.textContent = ae ? 'Emirate *' : 'State *';
+      }
+      if (tm) { var lt = tm.closest('.field') && tm.closest('.field').querySelector('.field__label'); if (lt) lt.textContent = 'Preferred call time (' + (REG() === 'ae' ? 'UAE time' : 'IST') + ') *'; }
+      if (cc0 && ph && !ph.value) { var want = REG() === 'ae' ? '+971' : '+91'; if (cc0.value !== want) { cc0.value = want; cc0.dispatchEvent(new Event('change', { bubbles: true })); } }
+    });
     var SELS = road ? ['degree_level', 'target_intake', 'field_of_interest'] : ['state', 'course', 'call_time'];
     SELS.forEach(function (n) {
       var el = form.elements[n]; if (!el) return;
@@ -456,7 +471,7 @@
       var now = new Date();
       var lead = {
         channel: 'web', botcheck: data.botcheck ? '1' : '',
-        lead_source: LEAD_SOURCE, country: 'USA', form: opts.formName || form.getAttribute('aria-label') || 'Free counselling form',
+        lead_source: SOURCE(), region: REG() === 'ae' ? 'UAE' : 'India', country: 'USA', form: opts.formName || form.getAttribute('aria-label') || 'Free counselling form',
         name: String(data.name || '').trim(), phone: data.phone, email: data.email, state: data.state || '',
         university: data.university, course: data.course || '', call_time: data.call_time || '',
         notes: extraTxt, submitted_at: now.toISOString(), client_time: now.toString(), page: location.href.split('#')[0],
@@ -467,9 +482,9 @@
       // both (when the first outcome was unknown) is easy to match up.
       var ref = leadRef(); lead.lead_ref = ref;
       // Web3Forms email gets the same details in readable form
-      data.subject = 'New lead – ' + LEAD_SOURCE + ': ' + lead.name + ' [ref ' + ref + ']';
+      data.subject = 'New lead – ' + SOURCE() + ': ' + lead.name + ' [ref ' + ref + ']';
       data['Lead ref'] = ref;
-      data['Lead source'] = LEAD_SOURCE; data.State = lead.state; data['Shortlisted university'] = lead.university || '-';
+      data['Lead source'] = SOURCE(); data.State = lead.state; data['Shortlisted university'] = lead.university || '-';
       data.Course = lead.course; data['Preferred call time'] = lead.call_time; data['Submitted at'] = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
       delete data.state; delete data.university; delete data.course; delete data.call_time;
       btn.disabled = true; label.textContent = 'Evaluating Profile…'; form.classList.add('is-busy');

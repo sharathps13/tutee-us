@@ -67,7 +67,7 @@
     var stem = /Computer|Data|Engineering/.test(fld);
     var docs = grad
       ? ['Bachelor’s degree transcripts', 'English test: TOEFL, IELTS, PTE or Duolingo', lvl === 'MBA' ? 'GMAT or GRE (many programmes), plus work experience' : 'GRE / GMAT where the programme asks for it', 'Statement of purpose and recommendation letters']
-      : ['Class 10 and 12 marksheets', 'English test: TOEFL, IELTS, PTE or Duolingo', 'SAT / ACT where the university asks for it', 'Essays and recommendation letters'];
+      : [(window.TC_REGION === 'ae' ? 'Grade 10 and 12 transcripts' : 'Class 10 and 12 marksheets'), 'English test: TOEFL, IELTS, PTE or Duolingo', 'SAT / ACT where the university asks for it', 'Essays and recommendation letters'];
     var card = function (k, h, body) { return '<div class="qk__res"><span class="qk__rk">' + k + '</span><h4>' + h + '</h4>' + body + '</div>'; };
     var html = '<div class="qk__results">' +
       card('Universities', (key ? match.length : U.length) + ' featured US universities' + (key ? ' offer ' + esc(fld.split(' /')[0]) : ''),

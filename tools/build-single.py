@@ -35,6 +35,8 @@ html = re.sub(r'\s*<link rel="preload"[^>]*>', '', html)
 html = re.sub(r'\s*srcset="[^"]*"\s*sizes="[^"]*"', '', html)
 html = re.sub(r'<link rel="stylesheet" href="assets/css/site\.css(?:\?v=[^"]*)?">', lambda m: '<style>\n' + inline_assets(css) + '\n</style>', html)
 html = re.sub(r'\s*<script defer src="[^"]+"></script>', '', html)
+# region.js runs in <head> before the page paints: inline it there
+html = re.sub(r'<script src="assets/js/region\.js(?:\?v=[^"]*)?"></script>', lambda m: '<script>\n' + safe_js(js('region.js')) + '\n</script>', html)
 html = html.replace('<script type="module" src="assets/js/hero.js"></script>', '')
 
 html = html.replace("  if (location.hash === '#/universities') location.replace('universities.html');\n", '')

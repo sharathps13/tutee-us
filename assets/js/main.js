@@ -12,6 +12,7 @@
   if (hasGsap) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); } // phones: no full re-measure when the address bar slides in/out
   var motion = hasGsap && !reduce;
   if (!motion) root.classList.add('motion-off');
+  var flat = root.classList.contains('m-flat'); // phones: flat mobile layout (set in the page head)
 
   /* performance: run a module's first render only when its section is about to come into view (or when the browser is idle) */
   function whenNear(el, fn) {
@@ -345,7 +346,7 @@
       var Z = small ? 2.1 : 2.5, zoom = Z - (Z - 1.15) * Math.sin(Math.PI * tt);
       var vw = W / zoom, vh = vw * vhPx / vwPx;
       // phones: frame the plane in the clear map band under the heading (see .dx__pin --dxt / --dxb in usa-responsive.css)
-      var bandH = Math.max(100, Math.min(260, vhPx * .28, vhPx - 520)), fx = small ? .5 : .47, fy = small ? (150 + bandH / 2) / vhPx : .5;
+      var bandH = Math.max(100, Math.min(260, vhPx * .28, vhPx - 520)), fx = small ? .5 : .47, fy = small && !flatOn ? (150 + bandH / 2) / vhPx : .5;
       svg.setAttribute('viewBox', (at.x - vw * fx).toFixed(1) + ' ' + (at.y - vh * fy).toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
       var k = vw / vwPx; // map units per screen pixel: keeps pins, labels and the plane a constant size
       scalers.forEach(function (g) { g.setAttribute('transform', 'scale(' + k.toFixed(4) + ')'); });
@@ -355,11 +356,13 @@
       plane.style.opacity = tt > .02 && tt < .98 ? 1 : 0;
       show(Math.round(f));
     }
+    var flatOn = false;
     function show(a, instant) {
       if (a === active) return; var prev = active; active = a;
       tabs.forEach(function (b, k) { b.classList.toggle('is-active', k === a); b.setAttribute('aria-pressed', String(k === a)); });
       pts.forEach(function (p, k) { p.classList.toggle('is-active', k === a); });
-      cards.forEach(function (c, k) {
+      if (flatOn) cards.forEach(function (c, k) { if (k !== a) c.classList.remove('is-flipped'); c.classList.toggle('is-active', k === a); });
+      else cards.forEach(function (c, k) {
         if (k !== a) c.classList.remove('is-flipped');
         var rot = parseFloat(c.style.getPropertyValue('--rot')) || 0, off = a - k;
         c.style.zIndex = k <= a ? 10 + k : 1;
@@ -381,6 +384,7 @@
         .fromTo([cityEl, descEl], { yPercent: 40 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .5, ease: 'power3.out', stagger: .06 });
     }
     function jump(i) {
+      if (flatOn) { var pl = parseFloat(getComputedStyle(stack).paddingLeft) || 0; stack.scrollTo({ left: cards[i].offsetLeft - pl, behavior: reduce ? 'auto' : 'smooth' }); return; }
       if (st && motion) { var y = st.start + (st.end - st.start) * (i / (n - 1)) + 2; if (lenis) lenis.scrollTo(y, { duration: 1.4, force: true }); else window.scrollTo({ top: y, behavior: 'smooth' }); }
       else { lastP = -1; camera(i / (n - 1)); }
     }
@@ -389,6 +393,7 @@
     // the top postcard turns over to show its message; the pile leans toward the cursor
     stack.addEventListener('click', function (e) {
       var c = cards[active]; if (!c) return;
+      if (flatOn) { var hit = e.target.closest('.pc'), hi = cards.indexOf(hit); if (hi > -1 && hi !== active && !e.target.closest('[data-pc-expand]')) { jump(hi); return; } if (hit) c = hit; }
       if (e.target.closest('[data-pc-expand]')) { e.stopPropagation(); expand(c); return; }
       c.classList.toggle('is-flipped'); if (hint) hint.style.opacity = 0;
     });
@@ -418,9 +423,19 @@
       root.addEventListener('pointermove', function (e) { if (innerWidth <= 760) { rx(0); ry(0); return; } var r = stack.getBoundingClientRect(), nx = (e.clientX - (r.left + r.width / 2)) / innerWidth, ny = (e.clientY - (r.top + r.height / 2)) / innerHeight; ry(nx * 14); rx(-ny * 10); });
       root.addEventListener('pointerleave', function () { rx(0); ry(0); });
     }
+    // phones (flat layout): no pinned flight. The map is a short band; the postcards sit in a row you swipe,
+    // and each swipe flies the plane on to that city.
+    if (flat) (function () {
+      flatOn = true; root.classList.add('dx--flat');
+      cards.forEach(function (c) { if (window.gsap) gsap.set(c, { clearProps: 'all' }); else c.removeAttribute('style'); });
+      var raf = 0, target = 0, anim = { p: 0 };
+      function nearest() { var pl = parseFloat(getComputedStyle(stack).paddingLeft) || 0, x = stack.scrollLeft, best = 0, bd = 1e9; cards.forEach(function (c, k) { var d = Math.abs(c.offsetLeft - pl - x); if (d < bd) { bd = d; best = k; } }); return best; }
+      function fly(i) { var to = i / (n - 1); if (window.gsap && !reduce) gsap.to(anim, { p: to, duration: 1.1, ease: 'power2.inOut', overwrite: true, onUpdate: function () { camera(anim.p); } }); else { anim.p = to; lastP = -1; camera(to); } }
+      stack.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { var i = nearest(); if (i !== target) { target = i; fly(i); } }); }, { passive: true });
+    })();
     camera(0); show(0, true);
     window.addEventListener('resize', function () { var p = lastP; lastP = -1; camera(p < 0 ? 0 : p); });
-    return { camera: camera, n: n, bind: function (trigger) { st = trigger; } };
+    return { camera: camera, n: n, flat: flatOn, bind: function (trigger) { st = trigger; } };
   })();
 
   /* ---------------- university finder ---------------- */
@@ -617,6 +632,19 @@
     var root = $('[data-xp-root]'); if (!root) return null;
     var panels = $$('[data-xp]', root), mqStack = window.matchMedia('(max-width: 980px)');
     var cur = -1, intent = 0;
+    // phones (flat layout): every service is an open photo card in a row you swipe
+    if (flat) {
+      root.classList.add('xp--swipe');
+      panels.forEach(function (p) { p.classList.add('is-on'); $('.xp__body', p).removeAttribute('inert'); var b = $('[data-xp-btn]', p); b.setAttribute('aria-expanded', 'true'); b.tabIndex = -1; });
+      var sd = document.createElement('div'); sd.className = 'swipe-dots'; sd.setAttribute('aria-hidden', 'true');
+      sd.innerHTML = panels.map(function () { return '<i></i>'; }).join(''); root.parentNode.insertBefore(sd, root.nextSibling);
+      var sdi = [].slice.call(sd.children), sraf = 0;
+      function sdSync() { var pl = parseFloat(getComputedStyle(root).paddingLeft) || 0, x = root.scrollLeft, best = 0, bd = 1e9; panels.forEach(function (p, k) { var d = Math.abs(p.offsetLeft - pl - x); if (d < bd) { bd = d; best = k; } }); sdi.forEach(function (d, k) { d.classList.toggle('is-on', k === best); }); }
+      root.addEventListener('scroll', function () { cancelAnimationFrame(sraf); sraf = requestAnimationFrame(sdSync); }, { passive: true }); sdSync();
+      function goTo(i) { var pl = parseFloat(getComputedStyle(root).paddingLeft) || 0; root.scrollTo({ left: panels[i].offsetLeft - pl, behavior: reduce ? 'auto' : 'smooth' }); }
+      sdi.forEach(function (d, k) { d.addEventListener('click', function () { goTo(k); }); });
+      return { open: function (i) { goTo(i); scrollToEl(root); } };
+    }
     function activate(i, opts) {
       if (i === cur) return;
       cur = i;
@@ -711,6 +739,15 @@
     });
 
     render(36);
+    // phones (flat layout): tap the 12 or the +24 part of the bar to light up that stage; tap the total card for all
+    var tap = $('[data-opt-tap]', sec);
+    if (flat && tap) {
+      var segs = $$('[data-seg]', tap);
+      var light = function (i) { segs.forEach(function (b, k) { var on = i === 2 || k === i; b.classList.toggle('is-off', !on); b.setAttribute('aria-pressed', String(i !== 2 && k === i)); }); miles.forEach(function (m, k) { m.classList.toggle('is-lit', k === i); }); };
+      segs.forEach(function (b, k) { b.addEventListener('click', function () { light(k); }); });
+      miles.forEach(function (m, k) { m.addEventListener('click', function () { light(k); }); });
+      light(2);
+    }
     if (!motion) return;
     gsap.fromTo($$('[data-opt-line]', sec), { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: 'power3.out', stagger: .14, scrollTrigger: { trigger: sec, start: 'top 72%', once: true, refreshPriority: -1 } });
     gsap.fromTo($$('.opt__term, .opt__op', sec), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: $('.opt__eq', sec), start: 'top 85%', once: true, refreshPriority: -1 }, clearProps: 'transform' });
@@ -854,11 +891,34 @@
       t.addEventListener('click', function () { show(i); });
       t.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); } });
     });
+    // phones (flat layout): all four step cards sit in a row you swipe; the numbered rail follows
+    if (flat) {
+      var wrap = $('.visa__panels', box), vr = 0; box.classList.add('visa--swipe');
+      panels.forEach(function (p) { p.hidden = false; p.classList.add('is-on'); });
+      var sel = function (i) { tabs.forEach(function (t, k) { var on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }); };
+      var near = function () { var pl = parseFloat(getComputedStyle(wrap).paddingLeft) || 0, x = wrap.scrollLeft, best = 0, bd = 1e9; panels.forEach(function (p, k) { var d = Math.abs(p.offsetLeft - pl - x); if (d < bd) { bd = d; best = k; } }); return best; };
+      show = function (i, focus) { var pl = parseFloat(getComputedStyle(wrap).paddingLeft) || 0; sel(i); wrap.scrollTo({ left: panels[i].offsetLeft - pl, behavior: reduce ? 'auto' : 'smooth' }); if (focus) tabs[i].focus(); };
+      wrap.addEventListener('scroll', function () { cancelAnimationFrame(vr); vr = requestAnimationFrame(function () { sel(near()); }); }, { passive: true });
+    }
   })();
 
   /* ---------------- reviews: two rows of cards drifting in opposite directions ---------------- */
   (function reviews() {
     var rows = $$('[data-mq]'); if (!rows.length) return;
+    if (flat) { // phones: one review at a time; swipe or use the arrows. Both rows hold the same five reviews, so only the first is shown
+      var row = rows[0], track = $('.mq__track', row), cardsR = $$('.rv:not([aria-hidden="true"])', track); row.classList.add('mq--swipe');
+      var nav = document.createElement('div'); nav.className = 'rvnav';
+      nav.innerHTML = '<button type="button" class="rvnav__b" aria-label="Previous review"><svg class="ico"><use href="#i-arrow-left"/></svg></button><div class="swipe-dots swipe-dots--ink" aria-hidden="true">' + cardsR.map(function () { return '<i></i>'; }).join('') + '</div><button type="button" class="rvnav__b" aria-label="Next review"><svg class="ico"><use href="#i-arrow"/></svg></button>';
+      row.parentNode.insertBefore(nav, row.nextSibling);
+      var rdots = $$('.swipe-dots i', nav), rr = 0;
+      var near = function () { var pl = parseFloat(getComputedStyle(row).paddingLeft) || 0, x = row.scrollLeft, best = 0, bd = 1e9; cardsR.forEach(function (c, k) { var d = Math.abs(c.offsetLeft - pl - x); if (d < bd) { bd = d; best = k; } }); return best; };
+      var goR = function (i) { i = Math.max(0, Math.min(cardsR.length - 1, i)); var pl = parseFloat(getComputedStyle(row).paddingLeft) || 0; row.scrollTo({ left: cardsR[i].offsetLeft - pl, behavior: reduce ? 'auto' : 'smooth' }); };
+      var syncR = function () { var i = near(); rdots.forEach(function (d, k) { d.classList.toggle('is-on', k === i); }); };
+      row.addEventListener('scroll', function () { cancelAnimationFrame(rr); rr = requestAnimationFrame(syncR); }, { passive: true });
+      var bs = $$('.rvnav__b', nav); bs[0].addEventListener('click', function () { goR(near() - 1); }); bs[1].addEventListener('click', function () { goR(near() + 1); });
+      rdots.forEach(function (d, k) { d.addEventListener('click', function () { goR(k); }); }); syncR();
+      return;
+    }
     // tap a card (touch) to hold its row still; tap again or elsewhere to let it move on
     rows.forEach(function (r) {
       r.addEventListener('click', function (e) { var c = e.target.closest('.rv'); if (!c) return; var on = !c.classList.contains('is-hold'); $$('.rv.is-hold').forEach(function (x) { x.classList.remove('is-hold'); }); rows.forEach(function (o) { o.classList.remove('is-hold'); }); if (on) { c.classList.add('is-hold'); r.classList.add('is-hold'); } });
@@ -1234,7 +1294,15 @@
       }
       return -1;
     }
-    var pageR = $('.pp__page--r', scene);
+    var pageR = $('.pp__page--r', scene), flatMode = false;
+    // phones (flat layout): the passport is already open; the stamps land when it scrolls into view
+    function flatOpen() {
+      flatMode = true;
+      if (upright.matches) { gsap.set(pp, { y: 0, rotationX: 0, xPercent: 0, yPercent: 0, opacity: 1 }); gsap.set(cover, { rotationY: 0, rotationX: 0, scaleY: -1 }); if (fFront) fFront.style.visibility = 'hidden'; if (fBack) fBack.style.visibility = 'visible'; }
+      else { gsap.set(pp, { y: 0, rotationX: 10, xPercent: 0, yPercent: 0, opacity: 1 }); gsap.set(cover, { rotationX: 0, scaleY: 1, rotationY: -180 }); }
+      var fire = function () { if (done[0]) return; stamps.forEach(function (el, i) { done[i] = true; setTimeout(function () { slam(i); }, 250 + i * 320); }); if (hint) hint.classList.add('is-on'); };
+      if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { fire(); io.disconnect(); } }, { threshold: .45 }); io.observe(pageR); } else fire();
+    }
     pageR.addEventListener('click', function (e) { again(stampAt(e.clientX, e.clientY)); });
     pageR.addEventListener('pointermove', function (e) {
       var i = stampAt(e.clientX, e.clientY);
@@ -1254,8 +1322,8 @@
       scene.addEventListener('pointerleave', function () { rx(0); ry(0); });
     }
     if (!motion) { stamps.forEach(function (el) { el.style.opacity = 1; }); if (hint) hint.classList.add('is-on'); }
-    if (upright.addEventListener) upright.addEventListener('change', function () { set(lastP); });
-    return { set: set };
+    if (upright.addEventListener) upright.addEventListener('change', function () { if (!flatMode) set(lastP); });
+    return { set: set, flat: flatOpen };
   })();
 
   /* =====================================================================
@@ -1287,6 +1355,9 @@
 
     ScrollTrigger.create({ trigger: '#home', start: 'top top', end: 'bottom bottom', toggleClass: { targets: document.documentElement, className: 'at-hero' } });
     var ppP = { p: 0 }, heroAfter = $('[data-hero-after]');
+    if (flat) { // phones: no scroll scene. Photo band, copy, ticker, then the open passport below
+      heroAfter.classList.add('is-live'); if (Passport) Passport.flat();
+    } else {
     if (Passport) Passport.set(0);
     var tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
     tl.to('[data-hero-copy]', { y: 60, opacity: 0, duration: .14 }, 0)
@@ -1307,6 +1378,7 @@
       // the passport: rises, opens, and the stamps land as you keep scrolling
       .to(ppP, { p: 1, duration: .38, onUpdate: function () { if (Passport) Passport.set(ppP.p); } }, .7)
       .to({}, { duration: .06 }, 1.08);
+    }
 
     // cursor: the word drifts against the statue, so the photograph reads in depth
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1373,7 +1445,7 @@
     });
 
     // DESTINATIONS — pinned; each scroll step wipes in the next city
-    if (dest) dest.bind(ScrollTrigger.create({ trigger: '[data-dx]', start: 'top top', end: '+=' + (dest.n * 70) + '%', pin: true, anticipatePin: 1, scrub: true,
+    if (dest && !dest.flat) dest.bind(ScrollTrigger.create({ trigger: '[data-dx]', start: 'top top', end: '+=' + (dest.n * 70) + '%', pin: true, anticipatePin: 1, scrub: true,
       onUpdate: function (s) { dest.camera(s.progress); } }));
     mm.add('(min-width: 761px)', function () {
       gsap.fromTo('[data-dx]', { borderTopLeftRadius: 36, borderTopRightRadius: 36 }, { borderTopLeftRadius: 0, borderTopRightRadius: 0, ease: 'none', scrollTrigger: { trigger: '#destinations', start: 'top bottom', end: 'top top', scrub: true } });
