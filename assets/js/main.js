@@ -289,6 +289,11 @@
       if (window.gsap && tilt) gsap.to(tilt, { rotationX: 0, rotationY: 0, duration: .4, ease: 'power2.out', overwrite: true });
       if (on) {
         note.classList.add('is-flipped');
+        // phones: bring the whole form card into view under the header once it turns
+        if (flat) setTimeout(function () {
+          var y0 = window.scrollY, y1 = Math.max(0, y0 + back.getBoundingClientRect().top - 80), t0 = performance.now(), D = rm ? 0 : 480;
+          (function step(t) { var k = D ? Math.min(1, (t - t0) / D) : 1; k = 1 - Math.pow(1 - k, 3); window.scrollTo(0, y0 + (y1 - y0) * k); if (k < 1) requestAnimationFrame(step); })(t0);
+        }, rm ? 0 : 680);
         // once turned, drop the 3D transforms (same picture, flat layer) so every field and button is reliably clickable
         settleT = setTimeout(function () { note.classList.add('is-settled'); if (window.gsap && tilt) gsap.set(tilt, { clearProps: 'transform' }); }, rm ? 0 : (mqMobile.matches ? 620 : 1020));
       } else {
@@ -296,9 +301,16 @@
         note.classList.remove('is-flipped');
       }
       openBtn.setAttribute('aria-expanded', String(on));
+      if (typeof fabSync === 'function') fabSync();
       setInert(front, on); setInert(back, !on);
       if (focus && !(on && mqMobile.matches)) setTimeout(function () { if (on) focusFirst(); else try { openBtn.focus({ preventScroll: true }); } catch (e) {} }, rm ? 30 : 650);
     }
+    // phones: Germany-style tiles show the question as a label, so the boxes show an example answer instead
+    if (flat) { var phEx = { name: 'Full name', phone_number: root.classList.contains('r-ae') ? '50 123 4567' : '98765 43210', email: 'you@email.com' };
+      Object.keys(phEx).forEach(function (k) { var f = $('[name="' + k + '"]', back); if (f) f.setAttribute('placeholder', phEx[k]); }); }
+    // phones: the floating WhatsApp button steps aside while the open form card is on screen (it covered the small print)
+    var backSeen = false; function fabSync() { root.classList.toggle('form-in-view', flat && backSeen && flipped); }
+    if (flat && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { backSeen = es[0].isIntersecting; fabSync(); }, { threshold: .35 }).observe(back);
     function focusFirst() { var f = $('input[name="name"]', back); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
     setInert(back, true);
     // the name typed on the back is printed on the front of the card
