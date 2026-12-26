@@ -13,6 +13,25 @@
   var motion = hasGsap && !reduce;
   if (!motion) root.classList.add('motion-off');
   var flat = root.classList.contains('m-flat'); // phones: flat mobile layout (set in the page head)
+  /* phones: a bottom sheet for text that does not fit on screen ("More" / "Read more") */
+  var msh = null;
+  function openSheet(html, theme) {
+    if (!msh) {
+      msh = document.createElement('div'); msh.className = 'msh'; msh.hidden = true;
+      msh.innerHTML = '<div class="msh__panel" role="dialog" aria-modal="true" aria-label="More"><span class="msh__grab" aria-hidden="true"></span><button type="button" class="msh__x" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button><div class="msh__body"></div></div>';
+      document.body.appendChild(msh);
+      var shut = function () { msh.classList.remove('is-on'); document.body.classList.remove('msh-lock'); setTimeout(function () { msh.hidden = true; }, 280); };
+      msh.addEventListener('click', function (e) { if (e.target === msh || e.target.closest('.msh__x') || e.target.closest('.msh__body a[href^="#"]')) shut(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !msh.hidden) shut(); });
+    }
+    msh.querySelector('.msh__body').innerHTML = html; msh.className = 'msh msh--' + (theme || 'dark'); msh.hidden = false; document.body.classList.add('msh-lock');
+    requestAnimationFrame(function () { msh.classList.add('is-on'); msh.querySelector('.msh__x').focus({ preventScroll: true }); });
+  }
+  function moreSheet(el, lines, headHtml, label, tailHtml) {
+    if (!el) return; el.classList.add('mclamp'); el.style.setProperty('--l', lines);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'mmore'; b.textContent = label || 'More'; el.insertAdjacentElement('afterend', b);
+    b.addEventListener('click', function () { openSheet((headHtml || '') + '<div class="msh__txt">' + el.innerHTML + '</div>' + (tailHtml || '')); });
+  }
 
   /* performance: run a module's first render only when its section is about to come into view (or when the browser is idle) */
   function whenNear(el, fn) {
@@ -356,12 +375,12 @@
       plane.style.opacity = tt > .02 && tt < .98 ? 1 : 0;
       show(Math.round(f));
     }
-    var flatOn = false;
+    var flatOn = false, storyGo = null;
     function show(a, instant) {
       if (a === active) return; var prev = active; active = a;
       tabs.forEach(function (b, k) { b.classList.toggle('is-active', k === a); b.setAttribute('aria-pressed', String(k === a)); });
       pts.forEach(function (p, k) { p.classList.toggle('is-active', k === a); });
-      if (flatOn) cards.forEach(function (c, k) { if (k !== a) c.classList.remove('is-flipped'); c.classList.toggle('is-active', k === a); });
+      if (flatOn) { if (!storyGo) cards.forEach(function (c, k) { if (k !== a) c.classList.remove('is-flipped'); c.classList.toggle('is-active', k === a); }); }
       else cards.forEach(function (c, k) {
         if (k !== a) c.classList.remove('is-flipped');
         var rot = parseFloat(c.style.getPropertyValue('--rot')) || 0, off = a - k;
@@ -384,7 +403,7 @@
         .fromTo([cityEl, descEl], { yPercent: 40 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .5, ease: 'power3.out', stagger: .06 });
     }
     function jump(i) {
-      if (flatOn) { var pl = parseFloat(getComputedStyle(stack).paddingLeft) || 0; stack.scrollTo({ left: cards[i].offsetLeft - pl, behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (flatOn) { if (storyGo) storyGo(i); return; }
       if (st && motion) { var y = st.start + (st.end - st.start) * (i / (n - 1)) + 2; if (lenis) lenis.scrollTo(y, { duration: 1.4, force: true }); else window.scrollTo({ top: y, behavior: 'smooth' }); }
       else { lastP = -1; camera(i / (n - 1)); }
     }
@@ -423,15 +442,39 @@
       root.addEventListener('pointermove', function (e) { if (innerWidth <= 760) { rx(0); ry(0); return; } var r = stack.getBoundingClientRect(), nx = (e.clientX - (r.left + r.width / 2)) / innerWidth, ny = (e.clientY - (r.top + r.height / 2)) / innerHeight; ry(nx * 14); rx(-ny * 10); });
       root.addEventListener('pointerleave', function () { rx(0); ry(0); });
     }
-    // phones (flat layout): no pinned flight. The map is a short band; the postcards sit in a row you swipe,
-    // and each swipe flies the plane on to that city.
+    // phones (flat layout): Destinations as story screens. Each city fills the screen, bars at the top fill over
+    // 5 seconds, tap the right of the screen (or wait) for the next city and the left for the previous one;
+    // the small map in the corner flies the plane along the route to each city.
     if (flat) (function () {
-      flatOn = true; root.classList.add('dx--flat');
+      flatOn = true; root.classList.add('dx--story');
       cards.forEach(function (c) { if (window.gsap) gsap.set(c, { clearProps: 'all' }); else c.removeAttribute('style'); });
-      var raf = 0, target = 0, anim = { p: 0 };
-      function nearest() { var pl = parseFloat(getComputedStyle(stack).paddingLeft) || 0, x = stack.scrollLeft, best = 0, bd = 1e9; cards.forEach(function (c, k) { var d = Math.abs(c.offsetLeft - pl - x); if (d < bd) { bd = d; best = k; } }); return best; }
+      var bars = document.createElement('div'); bars.className = 'dx__bars'; bars.setAttribute('aria-hidden', 'true');
+      bars.innerHTML = cards.map(function () { return '<i><b></b></i>'; }).join(''); root.appendChild(bars);
+      var fills = $$('b', bars);
+      var zp = document.createElement('button'), zn = document.createElement('button');
+      zp.type = zn.type = 'button'; zp.className = 'dx__tap dx__tap--prev'; zn.className = 'dx__tap dx__tap--next';
+      zp.setAttribute('aria-label', 'Previous city'); zn.setAttribute('aria-label', 'Next city'); root.appendChild(zp); root.appendChild(zn);
+      var loc = document.createElement('p'); loc.className = 'dx__loc'; descEl.insertAdjacentElement('afterend', loc);
+      var cur = 0, t0 = performance.now(), playing = false, anim = { p: 0 }, DUR = 5000, held = 0;
       function fly(i) { var to = i / (n - 1); if (window.gsap && !reduce) gsap.to(anim, { p: to, duration: 1.1, ease: 'power2.inOut', overwrite: true, onUpdate: function () { camera(anim.p); } }); else { anim.p = to; lastP = -1; camera(to); } }
-      stack.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { var i = nearest(); if (i !== target) { target = i; fly(i); } }); }, { passive: true });
+      function go(i) {
+        cur = (i + n) % n; t0 = performance.now();
+        cards.forEach(function (c, k) { c.classList.toggle('is-active', k === cur); c.classList.remove('is-flipped'); });
+        var sp = $('.pc__loc span', cards[cur]); loc.textContent = sp ? sp.innerHTML.replace(/<br\s*\/?>/i, ' · ').replace(/&amp;/g, '&') : '';
+        fills.forEach(function (f, k) { f.style.width = k < cur ? '100%' : '0%'; });
+        fly(cur);
+      }
+      storyGo = go;
+      zn.addEventListener('click', function () { go(cur + 1); }); zp.addEventListener('click', function () { go(cur - 1); });
+      // press and hold anywhere on the photo to pause, like stories
+      root.addEventListener('pointerdown', function (e) { if (e.target.closest('.dx__tap')) held = performance.now(); });
+      root.addEventListener('pointerup', function () { if (held) { t0 += performance.now() - held; held = 0; } });
+      function tick(t) {
+        if (playing && !held) { var p = Math.min(1, (t - t0) / DUR); if (fills[cur]) fills[cur].style.width = (p * 100).toFixed(1) + '%'; if (p >= 1) go(cur + 1); }
+        requestAnimationFrame(tick);
+      }
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var on = es[0].intersectionRatio > .6 && !reduce; if (on && !playing) t0 = performance.now() - (parseFloat(fills[cur].style.width) || 0) / 100 * DUR; playing = on; }, { threshold: [0, .6, 1] }).observe(root);
+      go(0); requestAnimationFrame(tick);
     })();
     camera(0); show(0, true);
     window.addEventListener('resize', function () { var p = lastP; lastP = -1; camera(p < 0 ? 0 : p); });
@@ -643,6 +686,14 @@
       root.addEventListener('scroll', function () { cancelAnimationFrame(sraf); sraf = requestAnimationFrame(sdSync); }, { passive: true }); sdSync();
       function goTo(i) { var pl = parseFloat(getComputedStyle(root).paddingLeft) || 0; root.scrollTo({ left: panels[i].offsetLeft - pl, behavior: reduce ? 'auto' : 'smooth' }); }
       sdi.forEach(function (d, k) { d.addEventListener('click', function () { goTo(k); }); });
+      // one screen: the intro and each card's text show their opening lines; "Read more" opens the full text in a sheet
+      var sec = root.closest('section'), head = sec && $('.svc__head p', sec);
+      if (head) moreSheet(head, 2, '<h3 class="msh__h">Nine services. One route to your US campus.</h3>', 'More');
+      panels.forEach(function (p) {
+        var copy = $('.xp__copy', p), title = $('.xp__title', p), tag = $('.xp__tag', p), cta = $('.xp__cta', p);
+        moreSheet(copy, 3, '<p class="msh__k">' + (tag ? tag.textContent : '') + '</p><h3 class="msh__h">' + (title ? title.textContent : '') + '</h3>', 'Read more',
+          cta ? '<a class="btn btn--primary" href="' + cta.getAttribute('href') + '" style="margin-top:16px"><span>Request this service</span><svg class="ico"><use href="#i-arrow"/></svg></a>' : '');
+      });
       return { open: function (i) { goTo(i); scrollToEl(root); } };
     }
     function activate(i, opts) {
