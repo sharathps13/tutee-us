@@ -110,7 +110,6 @@ scripts += '<script>\n' + safe_js(inline_assets(js('main.js'))) + '\n</script>\n
 scripts += '<script>\n' + safe_js(inline_assets(js('universities.js'))) + '\n</script>\n'
 scripts += '<script>\n' + safe_js(inline_assets(js('askwave.js'))) + '\n</script>\n'
 scripts += '<script>\n' + safe_js(inline_assets(js('exit-intent.js'))) + '\n</script>\n'
-scripts += '<script>\n' + safe_js(inline_assets(js('mfit.js'))) + '\n</script>\n'
 
 html = html.replace('</body>', scripts + '</body>')
 html = inline_assets(html)
