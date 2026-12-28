@@ -100,7 +100,8 @@ document.addEventListener('focusout',function(){clearTimeout(t);t=setTimeout(fun
 <header class="nav" data-nav>
   <div class="nav__inner">
     <a class="nav__brand" href="index.html#home" aria-label="Tutee Connect — home">
-      <img src="assets/img/logo/logo-tc-600.png" srcset="assets/img/logo/logo-tc-600.png 1x, assets/img/logo/logo-tc-1200.png 2x" width="600" height="245" alt="Tutee Connect Logo" decoding="async">
+      <span class="nav__mark" aria-hidden="true"><img src="assets/img/logo/emblem-t-220.webp" width="220" height="231" alt="" decoding="async"></span>
+      <img class="nav__logo" src="assets/img/logo/logo-tc-600.png" srcset="assets/img/logo/logo-tc-600.png 1x, assets/img/logo/logo-tc-1200.png 2x" width="600" height="245" alt="Tutee Connect Logo" decoding="async">
     </a>
     <nav class="nav__links" aria-label="Primary">
       <a href="https://www.tuteeconnect.com/about.html" target="_blank" rel="noopener">About</a>
@@ -108,7 +109,7 @@ document.addEventListener('focusout',function(){clearTimeout(t);t=setTimeout(fun
       <a href="universities.html" class="is-active" aria-current="page">Universities</a>
       <a href="index.html#faq" >FAQ</a>
     </nav>
-    <a class="btn btn--primary btn--sm btn--gem nav__cta" href="#evaluate-usa" data-magnetic><svg class="ico btn__spark" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Evaluate Profile</span></a>
+    <a class="btn btn--primary btn--sm nav__cta" href="#evaluate-usa" data-magnetic><span>Evaluate Profile</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <button class="nav__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" data-menu-open><svg class="ico"><use href="#i-menu"/></svg></button>
   </div>
 </header>
@@ -224,6 +225,8 @@ document.addEventListener('focusout',function(){clearTimeout(t);t=setTimeout(fun
 <dialog class="xi" data-exit tabindex="-1" aria-labelledby="xi-h" aria-describedby="xi-d"><div class="xi-top"><button type="button" class="xi-x" data-exit-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span class="xi-badge" aria-hidden="true">✈️</span><h2 class="xi-h" id="xi-h">Wait! Are you sure you want to go?</h2><p class="xi-d" id="xi-d">Your free USA consultation is just a few seconds away.</p></div><div class="xi-body"><ul class="xi-list"><li><span class="xi-ck"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>A one-to-one call with a USA advisor</li><li><span class="xi-ck"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>Your shortlist, scholarships and visa steps, planned</li><li><span class="xi-ck"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>No fees, and no obligation</li></ul><a class="xi-go" href="#evaluate-usa" data-exit-go>Finish my enquiry</a><button type="button" class="xi-leave" data-exit-leave>No thanks, I’ll leave</button></div></dialog>
 
 <!-- ============ FLOATING: WhatsApp + Tutee AI ============ -->
+<div class="fab-hi" data-ai-hi hidden><button type="button" class="fab-hi__msg" data-ai-hi-open><span class="fab-hi__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="fab-hi__txt"><b>Hi! I’m Tutee AI.</b> Ask me about US universities, costs, visas or OPT.</span></button><button type="button" class="fab-hi__x" data-ai-hi-x aria-label="Hide this message"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<button type="button" class="fab fab--ai" data-ai-open aria-label="Ask Tutee AI" aria-expanded="false" aria-haspopup="dialog"><img src="assets/img/logo/emblem-t-220.webp" alt="" width="44" height="44" decoding="async"><i class="fab__live" aria-hidden="true"></i><span class="fab__label"><strong>Ask Tutee AI</strong><small>Instant answers, free</small></span></button>
 <a class="fab fab--wa" href="https://wa.me/917358364959?text=Hi%20Tutee%20Connect%2C%20I%E2%80%99d%20like%20to%20know%20about%20studying%20in%20the%20USA." target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><svg class="ico"><use href="#i-whatsapp"/></svg><span class="fab__tip">Chat with us!</span></a>
 
 

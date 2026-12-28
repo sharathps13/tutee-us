@@ -88,7 +88,7 @@
 
   /* ---------------- header, menu, route rail ---------------- */
   var nav = $('[data-nav]'), lastY = 0;
-  var lightSections = $$('.finder, .fund__cols, .earn, .visa, .stories, .reviews, .glance, .faq, .tcf');
+  var lightSections = $$('.finder, .fund__cols, .earn, .visa, .stories, .reviews, .glance, .faq');
   var navState = {};
   function setCls(el, key, cls, on) { if (navState[key] !== on) { navState[key] = on; el.classList.toggle(cls, on); } }
   // batched to one run per frame; classes are only touched when they actually change
@@ -970,6 +970,8 @@
     var rows = $$('[data-mq]'); if (!rows.length) return;
     if (flat) { // phones: one review at a time; swipe or use the arrows. Both rows hold the same five reviews, so only the first is shown
       var row = rows[0], track = $('.mq__track', row), cardsR = $$('.rv:not([aria-hidden="true"])', track); row.classList.add('mq--swipe');
+      // long reviews show their first lines; the full words open in a sheet, so every card is about the same height
+      cardsR.forEach(function (c) { var bq = $('blockquote', c), who = $('.rv__who p', c); if (bq && bq.textContent.length > 330) moreSheet(bq, 9, '<p class="msh__k">' + (who ? who.innerHTML.replace('<span>', ' · <span>') : 'Review') + '</p>', 'Read the full review'); });
       var nav = document.createElement('div'); nav.className = 'rvnav';
       nav.innerHTML = '<button type="button" class="rvnav__b" aria-label="Previous review"><svg class="ico"><use href="#i-arrow-left"/></svg></button><div class="swipe-dots swipe-dots--ink" aria-hidden="true">' + cardsR.map(function () { return '<i></i>'; }).join('') + '</div><button type="button" class="rvnav__b" aria-label="Next review"><svg class="ico"><use href="#i-arrow"/></svg></button>';
       row.parentNode.insertBefore(nav, row.nextSibling);
@@ -1248,6 +1250,50 @@
     // live sound wave + microphone: assets/js/askwave.js (same component as the Canada page)
     log.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'); if (!a) return; });
     whenNear(log, greet);
+  })();
+
+  /* ---------------- "Ask Tutee AI" button (above WhatsApp): the same Ask Tutee chat, opened as a floating window ---------------- */
+  (function aiFloat() {
+    var btn = $('[data-ai-open]'), win = $('.ask__win'); if (!btn) return;
+    if (!win) { btn.addEventListener('click', function () { location.href = 'index.html#faq'; }); return; } // other pages: go to the chat on the home page
+    var home = win.parentNode, ph = document.createElement('div'); ph.className = 'ask__ph';
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'ask__reset ask__close'; x.setAttribute('aria-label', 'Close Ask Tutee AI');
+    x.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>'; $('.ask__bar', win).appendChild(x);
+    var scrim = document.createElement('div'); scrim.className = 'ask__scrim'; scrim.setAttribute('aria-hidden', 'true'); document.body.appendChild(scrim);
+    var open = false, back = null;
+    function set(on) {
+      if (on === open) return; open = on;
+      if (on) {
+        back = document.activeElement; ph.style.height = win.offsetHeight + 'px'; home.insertBefore(ph, win); document.body.appendChild(win);
+        win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'Ask Tutee AI');
+        root.classList.add('chat-open', 'ask-float'); if (flat) document.body.classList.add('lock');
+        if (!flat) setTimeout(function () { var q = $('[data-ask-q]', win); if (q) try { q.focus({ preventScroll: true }); } catch (e) {} }, 80);
+      } else {
+        root.classList.remove('chat-open', 'ask-float'); document.body.classList.remove('lock');
+        win.removeAttribute('role'); win.removeAttribute('aria-label'); home.insertBefore(win, ph); ph.remove();
+        if (back) try { back.focus({ preventScroll: true }); } catch (e) {}
+      }
+      btn.setAttribute('aria-expanded', String(on));
+    }
+    btn.addEventListener('click', function () { hideHi(); set(!open); });
+    x.addEventListener('click', function () { set(false); });
+    // a friendly greeting bubble: types for a moment, then says hello; once per visit, only after the hero, never over an open chat
+    var hi = $('[data-ai-hi]'), hiT = 0, hiShown = false;
+    function hideHi() { if (!hi || hi.hidden) return; hi.classList.remove('is-on'); setTimeout(function () { hi.hidden = true; }, 320); clearTimeout(hiT); }
+    if (hi) {
+      var seen = false; try { seen = sessionStorage.getItem('tc-ai-hi') === '1'; } catch (e) {}
+      var showHi = function () { if (hiShown || seen || open) return; hiShown = true; try { sessionStorage.setItem('tc-ai-hi', '1'); } catch (e) {}
+        hi.hidden = false; requestAnimationFrame(function () { hi.classList.add('is-on', 'is-typing'); });
+        setTimeout(function () { hi.classList.remove('is-typing'); }, 1400); hiT = setTimeout(hideHi, 11000); };
+      var armHi = function () { if (window.scrollY > innerHeight * .9) { window.removeEventListener('scroll', armHi); setTimeout(showHi, 2500); } };
+      window.addEventListener('scroll', armHi, { passive: true });
+      $('[data-ai-hi-open]', hi).addEventListener('click', function () { hideHi(); set(true); });
+      $('[data-ai-hi-x]', hi).addEventListener('click', hideHi);
+    }
+    scrim.addEventListener('click', function () { set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) set(false); });
+    // links inside the chat (e.g. "Claim free counselling") close the window so the page can scroll there
+    win.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && open) set(false); });
   })();
 
   /* ---------------- FAQ ---------------- */
