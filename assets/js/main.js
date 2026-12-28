@@ -392,8 +392,8 @@
       if (a === active) return; var prev = active; active = a;
       tabs.forEach(function (b, k) { b.classList.toggle('is-active', k === a); b.setAttribute('aria-pressed', String(k === a)); });
       pts.forEach(function (p, k) { p.classList.toggle('is-active', k === a); });
-      if (flatOn) { if (!storyGo) cards.forEach(function (c, k) { if (k !== a) c.classList.remove('is-flipped'); c.classList.toggle('is-active', k === a); }); }
-      else cards.forEach(function (c, k) {
+      if (storyGo) return; // phones: words and cards are set by go()
+      cards.forEach(function (c, k) {
         if (k !== a) c.classList.remove('is-flipped');
         var rot = parseFloat(c.style.getPropertyValue('--rot')) || 0, off = a - k;
         c.style.zIndex = k <= a ? 10 + k : 1;
@@ -454,38 +454,57 @@
       root.addEventListener('pointermove', function (e) { if (innerWidth <= 760) { rx(0); ry(0); return; } var r = stack.getBoundingClientRect(), nx = (e.clientX - (r.left + r.width / 2)) / innerWidth, ny = (e.clientY - (r.top + r.height / 2)) / innerHeight; ry(nx * 14); rx(-ny * 10); });
       root.addEventListener('pointerleave', function () { rx(0); ry(0); });
     }
-    // phones (flat layout): Destinations as story screens. Each city fills the screen, bars at the top fill over
-    // 5 seconds, tap the right of the screen (or wait) for the next city and the left for the previous one;
-    // the small map in the corner flies the plane along the route to each city.
+    // phones (flat layout): Destinations on one screen. The photo sits on top, the route map below it.
+    // Swipe, tap a side or a city chip to change city; each change flies the plane along the route. Moves on by itself every 5 s.
     if (flat) (function () {
-      flatOn = true; root.classList.add('dx--story');
-      cards.forEach(function (c) { if (window.gsap) gsap.set(c, { clearProps: 'all' }); else c.removeAttribute('style'); });
+      flatOn = true; root.classList.add('dx--story'); $('.dx__now', root).setAttribute('aria-live', 'off'); // it moves by itself, so it must not be read out every 5 s
+      cards.forEach(function (c) { if (window.gsap) gsap.set(c, { clearProps: 'transform,opacity,visibility,zIndex' }); $('.pc__img', c).sizes = '100vw'; });
       var bars = document.createElement('div'); bars.className = 'dx__bars'; bars.setAttribute('aria-hidden', 'true');
       bars.innerHTML = cards.map(function () { return '<i><b></b></i>'; }).join(''); root.appendChild(bars);
-      var fills = $$('b', bars);
-      var zp = document.createElement('button'), zn = document.createElement('button');
+      var fills = $$('b', bars), zp = document.createElement('button'), zn = document.createElement('button');
       zp.type = zn.type = 'button'; zp.className = 'dx__tap dx__tap--prev'; zn.className = 'dx__tap dx__tap--next';
       zp.setAttribute('aria-label', 'Previous city'); zn.setAttribute('aria-label', 'Next city'); root.appendChild(zp); root.appendChild(zn);
       var loc = document.createElement('p'); loc.className = 'dx__loc'; descEl.insertAdjacentElement('afterend', loc);
-      var cur = 0, t0 = performance.now(), playing = false, anim = { p: 0 }, DUR = 5000, held = 0;
+      var cur = 0, t0 = performance.now(), playing = false, anim = { p: 0 }, DUR = 5000, held = 0, auto = !reduce;
       function fly(i) { var to = i / (n - 1); if (window.gsap && !reduce) gsap.to(anim, { p: to, duration: 1.1, ease: 'power2.inOut', overwrite: true, onUpdate: function () { camera(anim.p); } }); else { anim.p = to; lastP = -1; camera(to); } }
+      // the words change together with the photo, never after it
+      function words(i) {
+        var t = tabs[i], sp = $('.pc__loc span', cards[i]);
+        cityEl.textContent = t.getAttribute('data-name'); descEl.textContent = t.getAttribute('data-desc'); idxEl.textContent = ('0' + (i + 1)).slice(-2);
+        loc.innerHTML = sp ? sp.innerHTML : '';
+        $$('[data-dx-cta-name]').forEach(function (c) { c.textContent = t.getAttribute('data-name'); });
+        if (window.gsap && !reduce) gsap.fromTo([cityEl, descEl, loc], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .45, ease: 'power2.out', stagger: .05, overwrite: true });
+      }
       function go(i) {
         cur = (i + n) % n; t0 = performance.now();
-        cards.forEach(function (c, k) { c.classList.toggle('is-active', k === cur); c.classList.remove('is-flipped'); });
-        var sp = $('.pc__loc span', cards[cur]); loc.textContent = sp ? sp.innerHTML.replace(/<br\s*\/?>/i, ' · ').replace(/&amp;/g, '&') : '';
-        fills.forEach(function (f, k) { f.style.width = k < cur ? '100%' : '0%'; });
-        fly(cur);
+        cards.forEach(function (c, k) { c.classList.toggle('is-active', k === cur); c.classList.remove('is-flipped'); c.setAttribute('aria-hidden', String(k !== cur)); });
+        fills.forEach(function (f, k) { f.style.width = k < cur || (!auto && k === cur) ? '100%' : '0%'; });
+        words(cur); fly(cur);
       }
       storyGo = go;
+      // swipe left / right anywhere on the scene; press and hold to pause
+      var sx = null, sy = 0, moved = false;
+      root.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('a, .dx__tabs')) return;
+        sx = e.clientX; sy = e.clientY; moved = false; held = performance.now();
+      });
+      root.addEventListener('pointermove', function (e) {
+        if (sx === null) return; var dx = e.clientX - sx; if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - sy)) moved = true;
+      });
+      function release(e, cancel) {
+        if (held) { t0 += performance.now() - held; held = 0; }
+        if (sx === null) return; var dx = e.clientX - sx; sx = null;
+        if (!cancel && moved && Math.abs(dx) > 45) go(cur + (dx < 0 ? 1 : -1));
+      }
+      root.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      window.addEventListener('pointerup', function (e) { release(e); }); window.addEventListener('pointercancel', function (e) { release(e, true); });
+      root.addEventListener('click', function (e) { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true); // a swipe is not a tap
       zn.addEventListener('click', function () { go(cur + 1); }); zp.addEventListener('click', function () { go(cur - 1); });
-      // press and hold anywhere on the photo to pause, like stories
-      root.addEventListener('pointerdown', function (e) { if (e.target.closest('.dx__tap')) held = performance.now(); });
-      root.addEventListener('pointerup', function () { if (held) { t0 += performance.now() - held; held = 0; } });
       function tick(t) {
-        if (playing && !held) { var p = Math.min(1, (t - t0) / DUR); if (fills[cur]) fills[cur].style.width = (p * 100).toFixed(1) + '%'; if (p >= 1) go(cur + 1); }
+        if (auto && playing && !held) { var p = Math.min(1, (t - t0) / DUR); fills[cur].style.width = (p * 100).toFixed(1) + '%'; if (p >= 1) go(cur + 1); }
         requestAnimationFrame(tick);
       }
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var on = es[0].intersectionRatio > .6 && !reduce; if (on && !playing) t0 = performance.now() - (parseFloat(fills[cur].style.width) || 0) / 100 * DUR; playing = on; }, { threshold: [0, .6, 1] }).observe(root);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var on = es[0].intersectionRatio > .6; if (on && !playing) t0 = performance.now() - (parseFloat(fills[cur].style.width) || 0) / 100 * DUR; playing = on; document.documentElement.classList.toggle('dx-in-view', on); }, { threshold: [0, .6, 1] }).observe(root);
       go(0); requestAnimationFrame(tick);
     })();
     camera(0); show(0, true);
@@ -1282,7 +1301,7 @@
     function hideHi() { if (!hi || hi.hidden) return; hi.classList.remove('is-on'); setTimeout(function () { hi.hidden = true; }, 320); clearTimeout(hiT); }
     if (hi) {
       var seen = false; try { seen = sessionStorage.getItem('tc-ai-hi') === '1'; } catch (e) {}
-      var showHi = function () { if (hiShown || seen || open) return; hiShown = true; try { sessionStorage.setItem('tc-ai-hi', '1'); } catch (e) {}
+      var showHi = function () { if (hiShown || seen || open) return; if (document.documentElement.classList.contains('dx-in-view')) { setTimeout(showHi, 1500); return; } hiShown = true; try { sessionStorage.setItem('tc-ai-hi', '1'); } catch (e) {}
         hi.hidden = false; requestAnimationFrame(function () { hi.classList.add('is-on', 'is-typing'); });
         setTimeout(function () { hi.classList.remove('is-typing'); }, 1400); hiT = setTimeout(hideHi, 11000); };
       var armHi = function () { if (window.scrollY > innerHeight * .9) { window.removeEventListener('scroll', armHi); setTimeout(showHi, 2500); } };
