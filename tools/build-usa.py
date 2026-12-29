@@ -98,7 +98,7 @@ for i, (k, c, n, d, cap) in enumerate(DEST):
       f'<div class="pc__face pc__back"><div class="pc__msg"><span class="pc__greet">Greetings from {esc(short)}</span><p>{esc(d)}</p><p class="pc__sign">— See you in {esc(short)}!<br>Tutee Connect</p></div></div>'
       f'</div></article>')
 dx_cards = ''.join(cards)
-tabs = ''.join(f'<button type="button" class="dx__tab{" is-active" if i == 0 else ""}" data-dx-go="{i}" data-name="{esc(n)}" data-desc="{esc(d)}" aria-pressed="{str(i == 0).lower()}"><span>0{i + 1}</span>{esc(n)}</button>' for i, (k, c, n, d, cap) in enumerate(DEST))
+tabs = ''.join(f'<button type="button" class="dx__tab{" is-active" if i == 0 else ""}" data-dx-go="{i}" data-pin="assets/img/dest/pin-{c}.webp" data-name="{esc(n)}" data-desc="{esc(d)}" aria-pressed="{str(i == 0).lower()}"><span>0{i + 1}</span>{esc(n)}</button>' for i, (k, c, n, d, cap) in enumerate(DEST))
 s = s.replace('%%DX_MAP%%', dx_map).replace('%%DX_CARDS%%', dx_cards).replace('%%DX_TABS%%', tabs).replace('%%DX_FIRST_NAME%%', esc(DEST[0][2])).replace('%%DX_FIRST_DESC%%', esc(DEST[0][3])).replace('%%DX_N%%', f'{len(DEST):02d}')
 
 # finder map: states + count bubbles placed by JS from data (centroids stored on the bubbles)

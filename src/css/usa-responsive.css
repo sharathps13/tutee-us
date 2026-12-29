@@ -545,8 +545,8 @@ html.m-flat .hero__after { position: relative; inset: auto; opacity: 1 !importan
 html.m-flat .pp-wrap { height: auto; padding-top: 44px; padding-bottom: 76px; }
 html.m-flat .pp-scene { --pw: min(calc(100vw - 2 * var(--gutter)), 440px); --ph: calc(var(--pw) * .74); }
 html.m-flat .pp-hint { transform: translate(-50%, 115%); white-space: normal; width: 100%; }
-/* ===== Destinations on phones: one screen (the visible screen, whatever the phone). The city photo on top fades into navy,
-   the route map sits below it, city chips and the shortlist button at the foot ===== */
+/* ===== Destinations on phones: one screen (the visible screen, whatever the phone). The whole USA with a photo pin for every city;
+   tap a pin and the cream sheet below opens that city: photo, words and the shortlist button ===== */
 html.m-flat .dx--story { --H: 100svh; --fab: 78px; position: relative; height: var(--H); min-height: 0; display: block; padding: 0; overflow: hidden; background: #060d16; touch-action: pan-y; }
 @supports (height: 100dvh) { html.m-flat .dx--story { --H: 100dvh; } }
 html.m-flat .dx--story .dx__shade, html.m-flat .dx--story .dx__hint, html.m-flat .dx--story .dx__tabs, html.m-flat .dx--story .dx__dots { display: none; }
@@ -564,13 +564,6 @@ html.m-flat .dx--story .dx__cta > span { display: contents; }
 /* route map: only the city you are in is named, so labels never collide or get cut */
 html.m-flat .dx--story .dx__pt:not(.is-active) text { opacity: 0; }
 html.m-flat .dx--story .dx__pt text { transition: opacity .3s, fill .4s; }
-/* progress bars */
-html.m-flat .dx--story .dx__bars { position: absolute; z-index: 4; left: var(--gutter); right: var(--gutter); top: 66px; display: flex; gap: 4px; pointer-events: none; }
-html.m-flat .dx--story .dx__bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.32); overflow: hidden; }
-html.m-flat .dx--story .dx__bars b { display: block; height: 100%; width: 0; background: #fff; }
-html.m-flat .dx--story .dx__tap { position: absolute; z-index: 2; top: 0; bottom: 0; width: 35%; border: 0; padding: 0; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
-html.m-flat .dx--story .dx__tap--prev { left: 0; } html.m-flat .dx--story .dx__tap--next { right: 0; width: 65%; }
-html.m-flat .dx--story .dx__tap:focus-visible { outline: 2px solid var(--sunset); outline-offset: -4px; }
 
 /* photos: full-bleed layers. iPhones ignore opacity on 3D cards, so hidden cities use visibility and stay flat */
 html.m-flat .dx--story .dx__stack { position: absolute; inset: 0; z-index: 0; width: auto; height: auto; aspect-ratio: auto; transform: none !important; overflow: hidden; }
@@ -582,16 +575,31 @@ html.m-flat .dx--story :is(.pc__back, .pc__info, .pc__expand, .pc__more), html.m
 html.m-flat .dx--story .pc.is-active .pc__img { animation: dxKen 9s ease-out both; }
 @keyframes dxKen { from { transform: scale(1.08); } to { transform: scale(1); } }
 
-/* the layout */
-html.m-flat .dx--story .dx__stack { inset: 0 0 auto; height: calc(var(--H) * .56); }
-html.m-flat .dx--story::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--H) * .56 + 1px); z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(6,13,22,.74) 0, rgba(6,13,22,.42) 130px, rgba(6,13,22,.05) 45%, rgba(6,13,22,.72) 74%, #060d16 100%); }
-html.m-flat .dx--story .dx__map { z-index: 0; inset: calc(var(--H) * .54) 0 auto; width: 100%; height: calc(var(--H) * .46 - 118px); -webkit-mask: linear-gradient(transparent, #000 22%, #000 88%, transparent); mask: linear-gradient(transparent, #000 22%, #000 88%, transparent); }
-html.m-flat .dx--story .dx__now { position: static; margin: auto 0 calc(var(--H) * .45 - 14px); max-width: none; }
-html.m-flat .dx--story .dx__idx { margin-bottom: 5px; }
-html.m-flat .dx--story .dx__desc { min-height: 0; }
-html.m-flat .dx--story .dx__tabs { display: flex; position: absolute; left: 0; right: var(--fab); bottom: 74px; margin: 0; padding: 0 18px 0 var(--gutter); -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); touch-action: pan-x; }
-html.m-flat .dx--story .dx__cta { position: absolute; left: var(--gutter); right: calc(var(--fab) + 6px); bottom: 14px; margin: 0; }
-html.m-flat .dx--story .dx__tap { bottom: 46%; }
+/* the map, the pins and the sheet */
+html.m-flat .dx--story { background: #0b1a2b; }
+html.m-flat .dx--story .dx__map { z-index: 1; inset: var(--mt) 0 auto; width: 100%; height: var(--mh); }
+html.m-flat .dx--story { --mt: calc(94px + clamp(1.4rem, calc(var(--H) * .036), 1.9rem)); --mh: min(60vw, calc(var(--H) * .285)); }
+html.m-flat .dx--story .dx__pt text { opacity: 0; }
+html.m-flat .dx--story .dx__ui { padding: 66px 0 0; }
+html.m-flat .dx--story .dx__head { padding: 0 var(--gutter); max-width: none; }
+html.m-flat .dx--story .dx__title { font-size: clamp(1.1rem, 4.9vw, 1.35rem); white-space: nowrap; letter-spacing: -.025em; }
+html.m-flat .dx--story .dx__pins { position: absolute; z-index: 4; left: 0; right: 0; top: var(--mt); height: var(--mh); }
+html.m-flat .dx--story .dx__pins svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+html.m-flat .dx--story .dx__pins line { stroke: rgba(247,242,232,.55); stroke-width: 1.2; }
+html.m-flat .dx--story .dx__pins button { all: unset; position: absolute; width: var(--ps, 42px); height: var(--ps, 42px); margin: calc(var(--ps, 42px) / -2); border-radius: 50%; cursor: pointer; background-size: cover; background-position: 50% 35%; box-shadow: 0 0 0 2px #f7f2e8, 0 8px 16px -6px #000; transition: transform .35s cubic-bezier(.3,1.5,.5,1), box-shadow .3s; }
+html.m-flat .dx--story .dx__pins button.is-on { z-index: 2; transform: scale(1.18); box-shadow: 0 0 0 2px #f7f2e8, 0 10px 20px -6px #000; }
+html.m-flat .dx--story .dx__pins button:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+html.m-flat .dx--story .dx__sheet { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--mt) + var(--mh) + 6px); bottom: 0; display: flex; flex-direction: column; padding: 12px 12px 14px; border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #fbf7ee, #f1e9d9); box-shadow: 0 -18px 40px -18px rgba(0,0,0,.6); pointer-events: auto; touch-action: pan-y; }
+html.m-flat .dx--story .dx__stack { position: relative; inset: auto; flex: 1; min-height: 0; width: 100%; border-radius: 18px; }
+html.m-flat .dx--story .pc__img { object-position: 50% 38%; }
+html.m-flat .dx--story .dx__now { margin: 10px 0 0; max-width: none; align-self: stretch; padding: 0 66px 0 6px; }
+html.m-flat .dx--story .dx__idx { position: absolute; right: 22px; top: 22px; z-index: 5; padding: 6px 10px; border-radius: 99px; background: rgba(6,13,22,.66); color: #f7f2e8; font-size: 11px; line-height: 1; }
+html.m-flat .dx--story .dx__city { color: var(--navy); font-size: clamp(1.6rem, 7.7vw, 2.15rem); }
+html.m-flat .dx--story .dx__desc { color: rgba(19,33,42,.86); font-size: clamp(.82rem, 3.75vw, .97rem); margin-top: 3px; }
+html.m-flat .dx--story .dx__loc { color: rgba(19,33,42,.68); min-height: 2.8em; margin-top: 3px; }
+html.m-flat .dx--story .dx__cta { background: var(--crimson); color: #fff; margin-top: 8px; min-height: 48px; }
+html.m-flat .dx--story .dx__pins button::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; padding: 4px; opacity: 0; background: conic-gradient(var(--sunset) calc(var(--p, 0) * 1%), rgba(247,242,232,.28) 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; transition: opacity .25s; }
+html.m-flat .dx--story .dx__pins button.is-on::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { html.m-flat .dx--story .pc__img { animation: none !important; } html.m-flat .dx--story .pc { transition: none !important; } }
 
 /* 6C — services: each service is an open photo card; swipe sideways */

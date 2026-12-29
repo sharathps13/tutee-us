@@ -378,7 +378,7 @@
       var vw = W / zoom, vh = vw * vhPx / vwPx;
       // phones: frame the plane in the clear map band under the heading (see .dx__pin --dxt / --dxb in usa-responsive.css)
       var bandH = Math.max(100, Math.min(260, vhPx * .28, vhPx - 520)), fx = small ? .5 : .47, fy = small && !flatOn ? (150 + bandH / 2) / vhPx : .5;
-      svg.setAttribute('viewBox', (at.x - vw * fx).toFixed(1) + ' ' + (at.y - vh * fy).toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
+      if (fixVB) { vw = fixVB[2]; svg.setAttribute('viewBox', fixVB.join(' ')); } else svg.setAttribute('viewBox', (at.x - vw * fx).toFixed(1) + ' ' + (at.y - vh * fy).toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
       var k = vw / vwPx; // map units per screen pixel: keeps pins, labels and the plane a constant size
       scalers.forEach(function (g) { g.setAttribute('transform', 'scale(' + k.toFixed(4) + ')'); });
       routeG.style.setProperty('--dxk', k.toFixed(4)); // scoped to the route group so the 50 state shapes are not restyled every frame
@@ -387,7 +387,7 @@
       plane.style.opacity = tt > .02 && tt < .98 ? 1 : 0;
       show(Math.round(f));
     }
-    var flatOn = false, storyGo = null;
+    var flatOn = false, storyGo = null, fixVB = null; // fixVB: phones show the whole map instead of following the plane
     function show(a, instant) {
       if (a === active) return; var prev = active; active = a;
       tabs.forEach(function (b, k) { b.classList.toggle('is-active', k === a); b.setAttribute('aria-pressed', String(k === a)); });
@@ -454,18 +454,29 @@
       root.addEventListener('pointermove', function (e) { if (innerWidth <= 760) { rx(0); ry(0); return; } var r = stack.getBoundingClientRect(), nx = (e.clientX - (r.left + r.width / 2)) / innerWidth, ny = (e.clientY - (r.top + r.height / 2)) / innerHeight; ry(nx * 14); rx(-ny * 10); });
       root.addEventListener('pointerleave', function () { rx(0); ry(0); });
     }
-    // phones (flat layout): Destinations on one screen. The photo sits on top, the route map below it.
-    // Swipe, tap a side or a city chip to change city; each change flies the plane along the route. Moves on by itself every 5 s.
+    // phones (flat layout): Destinations on one screen: the whole USA with a photo pin per city, and a sheet below with the
+    // open city. Tap a pin or swipe the sheet; the route draws on to that city. Moves on by itself every 5 s (hold to pause).
     if (flat) (function () {
       flatOn = true; root.classList.add('dx--story'); $('.dx__now', root).setAttribute('aria-live', 'off'); // it moves by itself, so it must not be read out every 5 s
       cards.forEach(function (c) { if (window.gsap) gsap.set(c, { clearProps: 'transform,opacity,visibility,zIndex' }); $('.pc__img', c).sizes = '100vw'; });
-      var bars = document.createElement('div'); bars.className = 'dx__bars'; bars.setAttribute('aria-hidden', 'true');
-      bars.innerHTML = cards.map(function () { return '<i><b></b></i>'; }).join(''); root.appendChild(bars);
-      var fills = $$('b', bars), zp = document.createElement('button'), zn = document.createElement('button');
-      zp.type = zn.type = 'button'; zp.className = 'dx__tap dx__tap--prev'; zn.className = 'dx__tap dx__tap--next';
-      zp.setAttribute('aria-label', 'Previous city'); zn.setAttribute('aria-label', 'Next city'); root.appendChild(zp); root.appendChild(zn);
       var loc = document.createElement('p'); loc.className = 'dx__loc'; descEl.insertAdjacentElement('afterend', loc);
-      var cur = 0, t0 = performance.now(), playing = false, anim = { p: 0 }, DUR = 5000, held = 0, auto = !reduce;
+      var cur = 0, t0 = performance.now(), playing = false, anim = { p: 0 }, DUR = 5000, held = 0, seen = 0, auto = !reduce;
+      // where each city is on the map, and where its photo sits (the three East Coast ones fan out over the ocean)
+      var P = cards.map(function (c, k) { return k < n - 1 ? tables[k][0] : tables[n - 2][SN]; });
+      var T = [[1035, 262], [1022, 80], [1005, 440], [P[3][0], P[3][1] - 135], [70, P[4][1] + 10], [P[5][0] + 20, P[5][1] + 125]];
+      var pins = document.createElement('div'), sheet = document.createElement('div'); pins.className = 'dx__pins'; sheet.className = 'dx__sheet';
+      pins.innerHTML = '<svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">' + P.map(function (a, k) { return '<line vector-effect="non-scaling-stroke" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + T[k][0] + '" y2="' + T[k][1] + '"/>'; }).join('') + '</svg>';
+      var btns = tabs.map(function (t, k) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t.getAttribute('data-name')); b.style.backgroundImage = 'url("' + t.getAttribute('data-pin') + '")'; b.addEventListener('click', function () { go(k); }); pins.appendChild(b); return b; });
+      root.appendChild(pins); root.appendChild(sheet); sheet.appendChild(stack); sheet.appendChild($('.dx__now', root));
+      // keep the map's true shape on every screen: widen the view box to the band, then place the pins in the same units
+      function fit() {
+        var w = pins.clientWidth, h = pins.clientHeight; if (!w || !h) return;
+        var W2 = Math.max(1130, 654 * w / h), H2 = W2 * h / w, VB = fixVB = [545 - W2 / 2, 297 - H2 / 2, W2, H2];
+        $('svg', pins).setAttribute('viewBox', VB.join(' ')); pins.style.setProperty('--ps', Math.max(32, Math.min(44, h * .19)) + 'px');
+        btns.forEach(function (b, k) { b.style.left = (T[k][0] - VB[0]) / W2 * 100 + '%'; b.style.top = (T[k][1] - VB[1]) / H2 * 100 + '%'; });
+        lastP = -1; camera(anim.p);
+      }
+      if ('ResizeObserver' in window) new ResizeObserver(fit).observe(pins); else window.addEventListener('resize', fit);
       function fly(i) { var to = i / (n - 1); if (window.gsap && !reduce) gsap.to(anim, { p: to, duration: 1.1, ease: 'power2.inOut', overwrite: true, onUpdate: function () { camera(anim.p); } }); else { anim.p = to; lastP = -1; camera(to); } }
       // the words change together with the photo, never after it
       function words(i) {
@@ -476,21 +487,16 @@
         if (window.gsap && !reduce) gsap.fromTo([cityEl, descEl, loc], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .45, ease: 'power2.out', stagger: .05, overwrite: true });
       }
       function go(i) {
-        cur = (i + n) % n; t0 = performance.now();
+        cur = (i + n) % n; t0 = performance.now(); seen = 0;
         cards.forEach(function (c, k) { c.classList.toggle('is-active', k === cur); c.classList.remove('is-flipped'); c.setAttribute('aria-hidden', String(k !== cur)); });
-        fills.forEach(function (f, k) { f.style.width = k < cur || (!auto && k === cur) ? '100%' : '0%'; });
+        btns.forEach(function (b, k) { b.classList.toggle('is-on', k === cur); b.setAttribute('aria-pressed', String(k === cur)); b.style.setProperty('--p', auto ? 0 : 100); });
         words(cur); fly(cur);
       }
       storyGo = go;
-      // swipe left / right anywhere on the scene; press and hold to pause
+      // swipe left / right; press and hold to pause
       var sx = null, sy = 0, moved = false;
-      root.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('a, .dx__tabs')) return;
-        sx = e.clientX; sy = e.clientY; moved = false; held = performance.now();
-      });
-      root.addEventListener('pointermove', function (e) {
-        if (sx === null) return; var dx = e.clientX - sx; if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - sy)) moved = true;
-      });
+      root.addEventListener('pointerdown', function (e) { if (e.target.closest('a')) return; sx = e.clientX; sy = e.clientY; moved = false; held = performance.now(); });
+      root.addEventListener('pointermove', function (e) { if (sx === null) return; var dx = e.clientX - sx; if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - sy)) moved = true; });
       function release(e, cancel) {
         if (held) { t0 += performance.now() - held; held = 0; }
         if (sx === null) return; var dx = e.clientX - sx; sx = null;
@@ -499,13 +505,12 @@
       root.addEventListener('dragstart', function (e) { e.preventDefault(); });
       window.addEventListener('pointerup', function (e) { release(e); }); window.addEventListener('pointercancel', function (e) { release(e, true); });
       root.addEventListener('click', function (e) { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true); // a swipe is not a tap
-      zn.addEventListener('click', function () { go(cur + 1); }); zp.addEventListener('click', function () { go(cur - 1); });
       function tick(t) {
-        if (auto && playing && !held) { var p = Math.min(1, (t - t0) / DUR); fills[cur].style.width = (p * 100).toFixed(1) + '%'; if (p >= 1) go(cur + 1); }
+        if (auto && playing && !held) { seen = Math.max(0, Math.min(1, (t - t0) / DUR)); btns[cur].style.setProperty('--p', (seen * 100).toFixed(1)); if (seen >= 1) go(cur + 1); }
         requestAnimationFrame(tick);
       }
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var on = es[0].intersectionRatio > .6; if (on && !playing) t0 = performance.now() - (parseFloat(fills[cur].style.width) || 0) / 100 * DUR; playing = on; document.documentElement.classList.toggle('dx-in-view', on); }, { threshold: [0, .6, 1] }).observe(root);
-      go(0); requestAnimationFrame(tick);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var on = es[0].intersectionRatio > .6; if (on && !playing) t0 = performance.now() - seen * DUR; playing = on; document.documentElement.classList.toggle('dx-in-view', on); }, { threshold: [0, .6, 1] }).observe(root);
+      go(0); fit(); requestAnimationFrame(tick);
     })();
     camera(0); show(0, true);
     window.addEventListener('resize', function () { var p = lastP; lastP = -1; camera(p < 0 ? 0 : p); });
